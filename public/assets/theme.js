@@ -49,3 +49,12 @@
   apply(want());
   window.ZLT = { sun: sun, auto: auto, next: next, want: want, apply: apply, pin: pin, pinned: pinned, get: function () { return document.documentElement.getAttribute('data-theme') || 'light'; } };
 })();
+/* First visit in a tab: cover the page until the colour line has swept in and lifted away (site.js runs it). */
+(function () {
+  try {
+    if (/^\/studio/.test(location.pathname) || /[?&]preview/.test(location.search) || window.top !== window) return;
+    if (sessionStorage.getItem('zl-intro') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    sessionStorage.setItem('zl-intro', '1');
+    document.documentElement.classList.add('intro');
+  } catch (e) { }
+})();

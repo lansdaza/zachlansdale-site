@@ -96,6 +96,9 @@ img,video{-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
 :root[data-theme=dark] .thm svg{transform:rotate(180deg)}
 .sweep{position:fixed;inset:0;z-index:9999;display:flex;pointer-events:none}
 .sweep i{flex:1 1 0;height:100%;transform:scaleY(0);margin-right:-.5px}
+/* the first-visit cover: plain page colour, gone on its own after 2.4s if anything goes wrong */
+html.intro::before{content:'';position:fixed;inset:0;z-index:9998;background:var(--bg);pointer-events:none;animation:zl-cover 0s linear 2.4s forwards}
+@keyframes zl-cover{to{visibility:hidden}}
 /* lilac and orange panels stay light in the dark */
 :root[data-theme=dark] :is(.sugg,.banner,.tally,.plate,.rulebox,.ask){color:#000;--ink:rgba(0,0,0,.9);--ink2:rgba(0,0,0,.74);--mute:rgba(0,0,0,.52);--mute2:rgba(0,0,0,.3);--line:rgba(0,0,0,.08);--line2:rgba(0,0,0,.14);--inv:#000;--oninv:#fff;--hov:rgba(255,255,255,.5);--p1:#fff;--pill:rgba(255,255,255,.5);--pill2:rgba(255,255,255,.7)}
 :root[data-theme=dark] .switch[aria-checked=true]{background:var(--acc)}

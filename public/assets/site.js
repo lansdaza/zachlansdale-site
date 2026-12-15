@@ -392,6 +392,27 @@
       .then(() => run(dusk ? 'bottom' : 'top', 1, 0))
       .finally(() => { ov.remove(); sweeping = false; });
   }
+  // the first time someone opens the site in a tab: the same colour line as the light/dark switch,
+  // in the page's own direction (rising by day, falling by night), quick and quiet
+  async function intro() {
+    const R = document.documentElement; if (!R.classList.contains('intro')) return;
+    const off = () => R.classList.remove('intro');
+    if (!document.body.animate) return off();
+    for (let t = 0; !content && t < 700; t += 40) await new Promise(r => setTimeout(r, 40));
+    const cols = lineColours(), n = Math.min(cols.length, Math.max(48, Math.round(innerWidth / 6)));
+    const ov = document.createElement('div'); ov.className = 'sweep'; ov.setAttribute('aria-hidden', 'true');
+    ov.innerHTML = Array.from({ length: n }, (_, i) => `<i style="background:${cols[Math.floor(i * cols.length / n)].c}"></i>`).join('');
+    document.body.appendChild(ov);
+    const dusk = ZLT.get() === 'dark', bars = [...ov.children], D = 460, S = 360, ease = 'cubic-bezier(.7,0,.3,1)';
+    const lag = bars.map((_, i) => ((dusk ? i : n - 1 - i) / n) * S + Math.random() * 60);
+    const run = (from, k0, k1) => Promise.all(bars.map((b, i) => { b.style.transformOrigin = from; return b.animate([{ transform: `scaleY(${k0})` }, { transform: `scaleY(${k1})` }], { duration: D, delay: lag[i], easing: ease, fill: 'both' }).finished; }));
+    try {
+      await run(dusk ? 'top' : 'bottom', 0, 1);
+      off(); await new Promise(r => setTimeout(r, 60));
+      await run(dusk ? 'bottom' : 'top', 1, 0);
+    } finally { off(); ov.remove(); }
+  }
+  if (document.documentElement.classList.contains('intro')) (document.body ? intro() : addEventListener('DOMContentLoaded', intro, { once: true }));
   function sweepSound(picks, lag, dusk, D) {
     const a = ctx(); if (!a || a.state !== 'running' && !navigator.userActivation?.hasBeenActive) return;
     // about fourteen of the bars sing as they land, in the order they fall
