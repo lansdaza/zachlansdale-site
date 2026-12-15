@@ -416,3 +416,10 @@ html:active-view-transition-type(back)::view-transition-new(root){animation-name
 .sndb.wait svg path+path{animation:sndw 2.4s ease-in-out infinite}
 @keyframes sndw{0%,100%{opacity:.25}50%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.sndb.wait svg path+path{animation:none;opacity:.45}}
+
+/* our own pointer (site.js sets --zc): every default and pointer cursor becomes it; text fields and dragging keep theirs */
+@media (hover:hover) and (pointer:fine){
+  html.zc,html.zc *{cursor:var(--zc),auto}
+  html.zc :is(input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]),textarea,[contenteditable=true]){cursor:text}
+  html.zc .drag,html.zc .drag *{cursor:grabbing}
+}

@@ -413,6 +413,40 @@
     } finally { off(); ov.remove(); }
   }
   if (document.documentElement.classList.contains('intro')) (document.body ? intro() : addEventListener('DOMContentLoaded', intro, { once: true }));
+
+  // our own pointer: ink at rest, and it takes on the colour of whatever frame is under it
+  // (a tile, a stripe of the colour line, the open frame). Native cursor, so it never lags.
+  (() => {
+    if (/^\/studio/.test(location.pathname) || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    const R = document.documentElement, cache = new Map();
+    const url = (fill, edge) => {
+      const k = fill + edge; if (cache.has(k)) return cache.get(k);
+      const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'><defs><filter id='s' x='-50%' y='-50%' width='200%' height='200%'><feDropShadow dx='0' dy='1' stdDeviation='1.1' flood-color='#000' flood-opacity='.3'/></filter></defs><path filter='url(#s)' d='M6.2 4.7 21.9 11.2c1.1.5 1.1 1.4 0 1.8l-6.3 2.3-2.4 6.4c-.4 1.1-1.4 1.1-1.8 0L4.8 6.1c-.4-1 .4-1.8 1.4-1.4Z' fill='${fill}' stroke='${edge}' stroke-width='1.9' stroke-linejoin='round'/></svg>`;
+      const v = `url("data:image/svg+xml,${encodeURIComponent(svg)}") 5 5`; cache.set(k, v); return v;
+    };
+    const ink = () => ZLT.get() === 'dark' ? ['#f2f2f2', '#111'] : ['#111', '#fff'];
+    const hex = c => { const m = /^#?([0-9a-f]{6})$/i.exec(c || ''); if (m) return '#' + m[1].toLowerCase(); const r = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(c || ''); return r ? '#' + [r[1], r[2], r[3]].map(n => (+n).toString(16).padStart(2, '0')).join('') : null; };
+    let shown = '', x = 0, y = 0, tgt = null, raf = 0;
+    const pick = () => {
+      raf = 0; const t = tgt; if (!t || !t.closest) return;
+      let c = null;
+      const sn = t.closest('[data-sn]');
+      if (sn && !t.closest('.nv, .btn')) c = sn.dataset.sn;
+      else if (!t.closest('.nv, .btn, button, a, input, textarea')) {
+        if (t.closest('#lbBig')) c = getComputedStyle($('#lb')).getPropertyValue('--cur').trim();
+        else if (t.closest('.spectrum, .line, #lbLine')) { const i = document.elementsFromPoint(x, y).find(e => e.tagName === 'I' && e.style.background); c = i && i.style.background; }
+        else { const p = t.closest('.dia .pt.on, .calls li.on'); if (p) c = getComputedStyle(p.closest('#parts') || p).getPropertyValue('--pc').trim(); }
+      }
+      c = hex(c);
+      const [f, e] = c ? [c, '#fff'] : ink(), v = url(f, e);
+      if (v !== shown) { shown = v; R.style.setProperty('--zc', v); }
+    };
+    addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; x = e.clientX; y = e.clientY; tgt = e.target; if (!raf) raf = requestAnimationFrame(pick); }, { passive: true });
+    addEventListener('zl-theme', () => { shown = ''; pick(); });
+    new MutationObserver(() => { shown = ''; pick(); }).observe(R, { attributes: true, attributeFilter: ['data-theme'] });
+    R.style.setProperty('--zc', shown = url(...ink()));
+    R.classList.add('zc');
+  })();
   function sweepSound(picks, lag, dusk, D) {
     const a = ctx(); if (!a || a.state !== 'running' && !navigator.userActivation?.hasBeenActive) return;
     // about fourteen of the bars sing as they land, in the order they fall
