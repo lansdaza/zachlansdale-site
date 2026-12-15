@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Planet Vessels | Study model</title>
+<meta name="claude:search" content="The working drawings behind Planet Vessels: a drafting-table study model where each vessel computed from a real gravitational microlensing event can be turned, sectioned, measured and probed point by point, with a generated engineering drawing sheet, title block and STL export. Like a CAD workspace drawn on the same paper, grid and type as the exhibition site.">
+<link rel="preload" href="fonts/BerkeleyMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Review-Heavy-Web.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* VOICE: the studio's working drawings; terse, numbered, exact; the exhibition's paper and type, stripped to draft
+   IDEA: the same five vessels, on the drafting table instead of the plinth
+   PICTURE: an orthographic hidden-line vessel on drafting paper, dimensioned, with a gold path line and a live section cut
+   COLOUR+TYPE: paper #efeee9, ink, gold only for the planet; Review Heavy heads, Berkeley Mono everything else, Albertus in the title block
+   LAYOUT: HUD and edge rulers as on the site; parameters left, viewport right; drawing sheet; field, facts, notes */
+/* Review Heavy: Commercial Type web licence 2612-UDZPEH, Copyright (C) 2026 Schwartzco Inc. Font software unmodified. */
+@font-face{font-family:"Review";src:url(fonts/Review-Heavy-Web.woff2) format("woff2");font-weight:800;font-display:swap}
+/* TX-02 Berkeley Mono, U.S. Graphics, LLC. Licence 8025-YMMQ-MXV0-NYQ1 */
+@font-face{font-family:"Berkeley Mono";src:url(fonts/BerkeleyMono-Regular.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Albertus";src:url(fonts/albertus-nova-black.woff2) format("woff2");font-weight:900;font-display:swap}
+:root{--paper:#efeee9;--paper2:#e8e6e0;--ink:#111110;--mute:#7b7973;--line:rgba(17,17,16,.16);--faint:rgba(17,17,16,.08);--gold:#c8962e;
+ --m:clamp(16px,3vw,48px);--ip:clamp(14px,1.6vw,26px);--in:calc(var(--m) + var(--ip));--g:clamp(10px,1.4vw,24px);
+ --mono:"Berkeley Mono",ui-monospace,Menlo,monospace;--head:"Review","Helvetica Neue",Arial,sans-serif;--ease:cubic-bezier(.16,1,.3,1)}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--paper)}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 13px/1.55 var(--mono);overflow-x:clip;-webkit-font-smoothing:antialiased}
+.s{font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.mute{color:var(--mute)}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:1px solid var(--gold);outline-offset:3px}
+.wrap{padding-inline:var(--in)}
+.cols{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--g)}
+@media(max-width:860px){.cols{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.h{font:800 clamp(52px,8.4vw,150px)/.9 var(--head);letter-spacing:-.035em;margin:0;word-spacing:.08em}
+.h2{font:800 clamp(26px,2.6vw,42px)/1 var(--head);letter-spacing:-.025em;margin:0}
+.idx{display:flex;justify-content:space-between;gap:12px;padding:16px var(--in) 0}
+.rule{height:1px;background:var(--line);margin:12px var(--m) 0}
+/* frame: edge lines, rulers, column grid, HUD */
+.edge{position:fixed;top:0;bottom:0;width:1px;z-index:41;pointer-events:none;background:var(--line)}
+.edge.l{left:var(--m)}.edge.r{right:var(--m)}
+.ruler{position:fixed;left:0;top:0;bottom:0;width:var(--m);z-index:41;pointer-events:none;opacity:.7;
+ background:repeating-linear-gradient(to bottom,rgba(17,17,16,.35) 0 1px,transparent 1px 16px),repeating-linear-gradient(to bottom,rgba(17,17,16,.6) 0 1px,transparent 1px 80px);
+ background-size:6px 100%,12px 100%;background-repeat:repeat-y;background-position:right 0 top 0,right 0 top 0}
+.ruler.r{left:auto;right:0;background-position:left 0 top 0,left 0 top 0}
+.grid{position:fixed;inset:0;z-index:0;pointer-events:none;padding:0 var(--in)}
+.grid>div{height:100%;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--g)}
+.grid i{border-left:1px solid var(--faint);border-right:1px solid var(--faint)}
+@media(max-width:860px){.grid>div{grid-template-columns:repeat(4,minmax(0,1fr))}.grid i:nth-child(n+5){display:none}}
+.hud{position:fixed;left:0;right:0;z-index:50;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--g);padding:17px var(--in);background:linear-gradient(var(--paper) 70%,rgba(239,238,233,0))}
+.hud.top{top:0}.hud.bot{bottom:0;background:linear-gradient(rgba(239,238,233,0),var(--paper) 30%)}
+.hud>*:nth-child(2){text-align:center}.hud>*:nth-child(3){text-align:right}
+.hud .bar{position:absolute;left:var(--m);right:var(--m);bottom:0;height:1px;background:var(--line)}
+.hud .bar b{display:block;height:100%;width:0;background:var(--ink)}
+.hud a{text-decoration:none;border-bottom:1px solid currentColor}
+@media(max-width:760px){.hud{grid-template-columns:repeat(2,minmax(0,1fr))}.hud>*:nth-child(2){display:none}}
+main{position:relative;z-index:1;padding-top:64px}
+.draftmark{display:inline-block;border:1px solid var(--ink);padding:3px 8px 2px;margin-right:10px}
+</style></head><body>
+<div class="grid" aria-hidden="true"><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+<div class="ruler" id="ruler" aria-hidden="true"></div><div class="ruler r" id="ruler2" aria-hidden="true"></div><div class="edge l" aria-hidden="true"></div><div class="edge r" aria-hidden="true"></div>
+<div class="hud top s"><span>Planet Vessels | Study model</span><span id="hudSec">[A] Workspace</span><span><a href="https://www.planetvessels.com">Exhibition site</a></span><div class="bar"><b id="hudBar"></b></div></div>
+<div class="hud bot s" aria-hidden="true"><span id="hudEv">OGLE-2003-BLG-235</span><span>Draft D04 | not for exhibition</span><span id="hudPos">Y 0000 | 00.0%</span></div>
+
+<main>
+<style>
+.top{padding-top:3vh}
+.top .h{grid-column:1/span 8}
+.top .meta{grid-column:9/span 4;align-self:end;display:grid;gap:14px}
+.top .meta p{margin:0}
+@media(max-width:860px){.top .h,.top .meta{grid-column:1/-1}.top .meta{margin-top:22px}}
+</style>
+<div class="idx s"><span><span class="draftmark">Draft D04</span>[A] Study model | working drawings</span><span>Planet Vessels | PV-FORM 1-5</span></div><div class="rule"></div>
+<section class="wrap cols top" data-sec="[A] Workspace">
+<h1 class="h">Study<br>model.</h1>
+<div class="meta"><p>The drafting table behind the exhibition. Every vessel here is regenerated live from its lens map: turn it, cut it, measure it, and probe any point to read the starlight it holds. Nothing is smoothed for display.</p>
+<p class="s mute">Ortho | units mm | 1 model unit = 100 mm | height = time</p></div>
+</section>
+
+<style>
+.ws{margin-top:7vh;align-items:start;row-gap:24px}
+.panel{grid-column:1/span 3;display:grid;gap:0;border-top:1px solid var(--ink);position:sticky;top:72px}
+.grp{padding:14px 0 16px;border-bottom:1px solid var(--line);display:grid;gap:10px}
+.grp>h3{margin:0;font:inherit;font-size:11px;letter-spacing:.06em;text-transform:uppercase;display:flex;justify-content:space-between}
+.grp>h3 em{font-style:normal;color:var(--mute)}
+.evs{display:grid;gap:0}
+.evs button{all:unset;cursor:pointer;display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--faint)}
+.evs button:first-child{border-top:0}
+.evs button canvas{width:22px;height:32px}
+.evs button span{font-size:12px}
+.evs button i{font-style:normal;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.evs button i.p{color:var(--gold)}
+.evs button[aria-pressed=false]{opacity:.5}.evs button:hover{opacity:1}
+.evs button[aria-pressed=true] span{text-decoration:underline;text-underline-offset:3px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--ink)}
+.seg button{all:unset;cursor:pointer;text-align:center;padding:8px 4px;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;border-left:1px solid var(--ink)}
+.seg button:first-child{border-left:0}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.seg button:disabled{opacity:.3;cursor:default}
+.seg button:focus-visible{outline-offset:-3px}
+.rg{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.rg output{font-variant-numeric:tabular-nums;color:var(--mute)}
+.rg input{grid-column:1/-1;width:100%;margin:2px 0 0;-webkit-appearance:none;appearance:none;height:18px;background:transparent;cursor:pointer}
+.rg input::-webkit-slider-runnable-track{height:1px;background:var(--ink)}
+.rg input::-moz-range-track{height:1px;background:var(--ink)}
+.rg input::-webkit-slider-thumb{-webkit-appearance:none;width:11px;height:11px;margin-top:-5px;background:var(--paper);border:1px solid var(--ink);border-radius:0;transform:rotate(45deg)}
+.rg input::-moz-range-thumb{width:9px;height:9px;background:var(--paper);border:1px solid var(--ink);border-radius:0;transform:rotate(45deg)}
+.tg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.tg button,.act button{all:unset;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase}
+.tg button::after{content:"";width:7px;height:7px;border:1px solid var(--ink)}
+.tg button[aria-pressed=true]::after{background:var(--ink)}
+.act{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.act button{justify-content:center;border-color:var(--ink)}
+.act button.g{border-color:var(--gold);color:#8a6418}
+.act button:hover,.tg button:hover{background:var(--paper2)}
+.view{grid-column:4/span 9;position:relative;border:1px solid var(--ink);background:var(--paper);height:min(84svh,880px);min-height:520px;overflow:hidden;cursor:crosshair;touch-action:none}
+.view canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.vtag{position:absolute;pointer-events:none;z-index:3}
+.vtl{left:14px;top:12px}.vtr{right:14px;top:12px;text-align:right}.vbl{left:14px;bottom:12px}.vbr{right:14px;bottom:12px;text-align:right;display:grid;gap:2px}
+.vbr b{font-weight:400}
+.cube{position:absolute;right:14px;top:40px;z-index:4;display:grid;grid-template-columns:repeat(2,auto);gap:4px}
+.cube button{all:unset;cursor:pointer;padding:4px 8px;border:1px solid var(--line);background:rgba(239,238,233,.85);font-size:10px;letter-spacing:.06em;text-transform:uppercase}
+.cube button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+.dim{position:absolute;left:0;top:0;z-index:2;pointer-events:none;font-size:10.5px;letter-spacing:.04em;white-space:nowrap;background:var(--paper);padding:0 4px;transform:translate(-50%,-50%)}
+.dim.v{transform:translate(-50%,-50%) rotate(-90deg)}
+.dim.gd{color:#8a6418}
+.pick{position:absolute;pointer-events:none;z-index:3;width:17px;height:17px;margin:-8px 0 0 -8px;display:none}
+.pick::before,.pick::after{content:"";position:absolute;background:var(--gold)}
+.pick::before{left:8px;top:0;width:1px;height:17px}.pick::after{top:8px;left:0;height:1px;width:17px}
+.scale{display:flex;align-items:center;gap:8px}
+.scale i{display:block;height:6px;border:1px solid var(--ink);border-top:0}
+.load{position:absolute;inset:0;display:grid;place-items:center;z-index:5}
+.view.full{position:fixed;inset:0;height:auto;z-index:60;border:0}
+@media(max-width:860px){.panel{grid-column:1/-1;position:static;order:2}.view{grid-column:1/-1;height:72svh;min-height:420px}}
+.shot{position:fixed;inset:0;z-index:80;background:rgba(239,238,233,.96);display:none;place-items:center;padding:24px}
+.shot.on{display:grid}.shot figure{margin:0;display:grid;gap:12px;justify-items:center}
+.shot img{max-width:100%;max-height:78vh;border:1px solid var(--ink)}
+.shot figcaption{display:flex;gap:14px;align-items:center}
+.shot button{all:unset;cursor:pointer;border:1px solid var(--ink);padding:7px 12px}
+</style>
+<div class="idx s" style="margin-top:6vh"><span>[A] Workspace | viewport 01</span><span id="wsNote">Drag to orbit | scroll or pinch to zoom | hover to probe</span></div><div class="rule"></div>
+<section class="wrap cols ws">
+<aside class="panel" aria-label="Parameters">
+<div class="grp"><h3>01 Event <em id="evCount">5</em></h3><div class="evs" id="evs"></div></div>
+<div class="grp"><h3>02 Field</h3><div class="seg" id="view"><button data-v="wide" aria-pressed="true">Whole event</button><button data-v="close" aria-pressed="false">Planet close-up</button></div></div>
+<div class="grp"><h3>03 Display</h3><div class="seg" id="mode"><button data-m="hidden" aria-pressed="true">Hidden line</button><button data-m="clay" aria-pressed="false">Clay</button><button data-m="xray" aria-pressed="false">X-ray</button></div></div>
+<div class="grp"><h3>04 Parameters</h3>
+<label class="rg">Field width<output id="o-width">70%</output><input type="range" id="width" min="0" max="1" step="0.01" value="0.7"></label>
+<label class="rg">Relief<output id="o-relief">85%</output><input type="range" id="relief" min="0" max="1" step="0.01" value="0.85"></label>
+<label class="rg">Gold threshold<output id="o-gold">8%</output><input type="range" id="gold" min="0.01" max="0.4" step="0.01" value="0.08"></label>
+<label class="rg">Section Z<output id="o-cut">Off</output><input type="range" id="cut" min="0" max="1" step="0.002" value="1"></label></div>
+<div class="grp"><h3>05 Layers</h3><div class="tg"><button id="tDims" aria-pressed="true">Dimensions</button><button id="tPts" aria-pressed="true">Measurements</button><button id="tGrid" aria-pressed="true">Ground grid</button><button id="tTurn" aria-pressed="false">Turn</button></div></div>
+<div class="grp"><h3>06 Output</h3><div class="act"><button id="bSTL">STL (zip)</button><button id="bSnap">Snapshot</button><button id="bSheet" class="g">Drawing PNG</button><button id="bFull">Full screen</button></div><p class="s mute" id="outNote" style="margin:0"></p></div>
+</aside>
+<div class="view" id="view3" aria-label="Viewport: rotatable orthographic vessel">
+<canvas id="cv"></canvas><div id="dims"></div><div class="pick" id="pick"></div>
+<div class="load s" id="load">Solving lens map</div>
+<span class="vtag vtl s" id="vt1">Viewport 01 | Iso | ortho</span>
+<div class="cube" id="cube"><button data-c="front" aria-pressed="false">Front</button><button data-c="side" aria-pressed="false">Side</button><button data-c="top" aria-pressed="false">Top</button><button data-c="iso" aria-pressed="true">Iso</button></div>
+<div class="vtag vbl s scale"><i id="sbar" style="width:60px"></i><span id="stxt">50 mm</span></div>
+<div class="vtag vbr s" id="pk"><span class="mute">Probe</span><b id="pk1">Hover the body</b><b id="pk2"></b></div>
+</div>
+</section>
+
+<style>
+.sheetw{margin-top:12vh}
+.sheet{grid-column:1/-1;position:relative;border:1px solid var(--ink);background:#f4f3ee}
+.sheet{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.sheet canvas{display:block;width:max(100%,980px);height:auto}
+.shcap{grid-column:1/-1;display:flex;justify-content:space-between;gap:16px;margin-top:10px}
+</style>
+<div class="idx s sheetw"><span>[B] Drawing sheet | generated</span><span id="shNote">Third-angle projection | scale to fit</span></div><div class="rule"></div>
+<section class="wrap cols" style="margin-top:4vh" data-sec="[B] Drawing">
+<div class="sheet"><canvas id="sheet" aria-label="Engineering drawing of the current vessel: front and side elevations, plan, section A-A and title block"></canvas></div>
+<div class="shcap s mute"><span>Redrawn from the live model on every change</span><span id="shSize">A3 landscape</span></div>
+</section>
+
+<style>
+.info{margin-top:12vh;row-gap:34px;align-items:start}
+.fld{grid-column:1/span 3;display:grid;gap:10px}
+.fld canvas{width:100%;aspect-ratio:3/5;display:block;background:#050505;border:1px solid var(--ink)}
+.about{grid-column:5/span 4;display:grid;gap:14px;align-content:start}
+.about p{margin:0}
+.facts{grid-column:10/span 3}
+dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);border-top:1px solid var(--ink)}
+dt,dd{padding:9px 0;border-bottom:1px solid var(--line);margin:0}
+dt{color:var(--mute);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+dd{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:860px){.fld{grid-column:1/span 2}.about,.facts{grid-column:1/-1}}
+</style>
+<div class="idx s info-i" style="margin-top:12vh"><span>[C] Source field | facts</span><span>Magnification map, source plane</span></div><div class="rule"></div>
+<section class="wrap cols info" style="margin-top:5vh" data-sec="[C] Field">
+<div class="fld"><canvas id="plate" width="360" height="600" aria-label="Magnification map of the lens"></canvas><span class="s mute">Brightness is magnification. Gold is the planet's share. The white line is the observed path; the dashed frame is the strip wrapped around the body.</span></div>
+<div class="about"><h2 class="h2" id="ttl">OGLE-2003-BLG-235</h2><p id="blurb"></p><p class="mute" id="mnote"></p></div>
+<div class="facts"><dl id="facts"></dl></div>
+</section>
+
+<style>
+.notes{margin-top:12vh;padding-bottom:120px;row-gap:28px}
+.notes>div{grid-column:span 4;display:grid;gap:8px;align-content:start}
+.notes p{margin:0}
+@media(max-width:860px){.notes>div{grid-column:1/-1}}
+</style>
+<div class="idx s" style="margin-top:12vh"><span>[D] Notes</span><span>Method | sources</span></div><div class="rule"></div>
+<section class="wrap cols notes" data-sec="[D] Notes">
+<div><span class="s mute">01 Construction</span><p>For every point on the source plane the two-body lens equation is solved exactly as a fifth-order polynomial and the magnification summed over its real images, then softened by the source star's disc. Height follows time along the observed path. Around the body, the strip of lens to either side is folded on, so the front meridian is the light curve the telescopes recorded.</p></div>
+<div><span class="s mute">02 Reading the draft</span><p>Gold marks where this lens differs from the same star with no planet by more than the gold threshold. The heavy gold meridian is the observed path; the crosses are the actual measurements. The section cut shows the true 1.4 mm wall at that height.</p></div>
+<div><span class="s mute">03 Sources</span><p>Photometry from OGLE, MOA, KMTNet and partner telescopes via <a href="https://github.com/rpoleski/MulensModel">MulensModel</a> and the <a href="https://exoplanetarchive.ipac.caltech.edu/">NASA Exoplanet Archive</a>. Lens models from Bond et al. 2004, Shvartzvald et al. 2017 and Janczak et al. 2010; single-lens fits computed here. Finished pieces: <a href="https://www.planetvessels.com">the exhibition</a>.</p></div>
+</section>
+</main>
+<div class="shot" id="shot" role="dialog" aria-label="Export preview"><figure><img id="shotImg" alt="Exported image"><figcaption class="s"><span id="shotTxt">Long-press or right-click to save</span><button id="shotX">Close</button></figcaption></figure></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+{
+const $=id=>document.getElementById(id);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const INK='#111110',GOLD='#c8962e',PAPER='#efeee9',MUTE='#7b7973';
+const META={
+ 'OGLE-2003-BLG-235':{yr:2003,mat:'Porcelain + gold',line:'Giant planet',planet:'Giant, a few Jupiter masses',blurb:'The first planet confirmed by microlensing. The gold diamond on the flank is its caustic, a closed fold where the planet focuses light; the observed path runs straight through it, which is why the telescopes caught a week of strange brightening.',close:'Close-up field: about 17 days of the event and a narrow strip of sky either side, so the caustic diamond fills the body.'},
+ 'OGLE-2016-BLG-1195':{yr:2016,mat:'Porcelain + gold',line:'Earth-mass planet',planet:'About 1.4 Earth masses',blurb:'A planet of about one and a half Earths around an ultracool dwarf. At full scale its caustic is a hairline near the peak. Open the close-up field to see its threads.',close:'Close-up field: under a day of the event, where the planet\'s fine caustic lines pass the peak and the observed path grazes them.'},
+ 'MOA-2008-BLG-310':{yr:2008,mat:'Porcelain',line:'Sub-Saturn, hidden',planet:'Sub-Saturn',blurb:'A sub-Saturn planet is here, but the source star was large enough on the sky to smooth its signal away, so this form uses a single-lens model and carries no gold. The planet survives only in the measurements near the extreme peak, over 300 times brighter.'},
+ 'OGLE-2005-BLG-086':{yr:2005,mat:'Porcelain',line:'Lone star',planet:'None detected',blurb:'A single lens and a slow event lasting months. With nothing to fold the light, the field is a smooth swell and the body stays plain. Near foot and lip the measurements drift from the wall, most likely because Earth\'s orbit shifted our line of sight.'},
+ 'OGLE-2014-BLG-0939':{yr:2014,mat:'Porcelain',line:'Lone star, quarter solar mass',planet:'None detected',blurb:'An isolated star of about a quarter of the Sun\'s mass. Our path passed far from it, so it brightened by only 16 percent and the vessel is almost plain; the swell on the far side is where a closer pass would have been.'}};
+const H=1.5,TH=.014,NT=220,NY=360,MM=100;
+const S={i:0,view:'wide',mode:'hidden',width:.7,relief:.85,gold:.08,cut:1,dims:true,pts:true,grid:true,turn:false,cam:'iso'};
+let EV=[],MAPS=[];const cache={};
+let G=null;   // current geometry record
+
+/* renderer, ortho camera */
+const box=$('view3'),cv=$('cv');
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,preserveDrawingBuffer:true});
+R.setPixelRatio(Math.min(2,devicePixelRatio||1));R.localClippingEnabled=true;R.setClearColor(PAPER,1);
+const scene=new THREE.Scene();
+const cam=new THREE.OrthographicCamera(-1,1,1,-1,-20,40);
+const ctl=new OrbitControls(cam,cv);ctl.enableDamping=true;ctl.enablePan=true;ctl.screenSpacePanning=true;ctl.minZoom=.5;ctl.maxZoom=12;ctl.autoRotateSpeed=.7;ctl.target.set(0,.72,0);
+const VIEWS={front:[0,.75,6],side:[6,.75,0],top:[0,7,.0001],iso:[4.2,3.4,4.6]};
+function setView(v,anim=true){S.cam=v;const p=VIEWS[v],t=new THREE.Vector3(0,.72,0);
+  document.querySelectorAll('#cube button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.c===v)));
+  $('vt1').textContent=`Viewport 01 | ${v} | ortho`;
+  if(!anim||RM){cam.position.set(p[0],p[1]+(v==='top'?0:0),p[2]);ctl.target.copy(t);cam.zoom=1;cam.updateProjectionMatrix();return}
+  const from=cam.position.clone(),to=new THREE.Vector3(...p),ft=ctl.target.clone(),z0=cam.zoom,t0=performance.now();
+  const step=now=>{const k=Math.min(1,(now-t0)/900),e=1-Math.pow(1-k,4);cam.position.lerpVectors(from,to,e);ctl.target.lerpVectors(ft,t,e);cam.zoom=z0+(1-z0)*e;cam.updateProjectionMatrix();if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+const hemi=new THREE.HemisphereLight(0xffffff,0xb8b2a6,1.6);scene.add(hemi);
+const key=new THREE.DirectionalLight(0xffffff,1.5);key.position.set(-3,4,3);scene.add(key);
+const fill=new THREE.DirectionalLight(0xfff4e4,.5);fill.position.set(3,1,-2);scene.add(fill);
+// ground grid in mm: 10 mm minor, 50 mm major
+const gridG=new THREE.Group();scene.add(gridG);
+{const mk=(step,span,op)=>{const p=[];for(let x=-span;x<=span+1e-6;x+=step){p.push(x,0,-span,x,0,span,-span,0,x,span,0,x)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));return new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:INK,transparent:true,opacity:op,depthWrite:false}))};
+ gridG.add(mk(.1,1.5,.07));gridG.add(mk(.5,1.5,.16));
+ const ax=new THREE.BufferGeometry();ax.setAttribute('position',new THREE.Float32BufferAttribute([-1.7,0,0,1.7,0,0,0,0,-1.7,0,0,1.7],3));gridG.add(new THREE.LineSegments(ax,new THREE.LineDashedMaterial({color:INK,dashSize:.06,gapSize:.03,transparent:true,opacity:.5})));gridG.children[2].computeLineDistances()}
+// centre axis, dash-dot like a drawing centreline
+const axisL=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,-.12,0),new THREE.Vector3(0,H+.16,0)]),new THREE.LineDashedMaterial({color:INK,dashSize:.05,gapSize:.025,transparent:true,opacity:.55}));axisL.computeLineDistances();scene.add(axisL);
+
+const cutPlane=new THREE.Plane(new THREE.Vector3(0,-1,0),H+1);
+const MAT={
+ fillHidden:new THREE.MeshBasicMaterial({color:PAPER,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1,side:THREE.DoubleSide,clippingPlanes:[cutPlane]}),
+ clay:new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.78,metalness:0,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1,side:THREE.DoubleSide,clippingPlanes:[cutPlane]}),
+ lines:new THREE.LineBasicMaterial({vertexColors:true,transparent:true,opacity:.75,clippingPlanes:[cutPlane]}),
+ path:new THREE.MeshBasicMaterial({color:GOLD,clippingPlanes:[cutPlane]}),
+ cutFace:new THREE.MeshBasicMaterial({color:GOLD,transparent:true,opacity:.28,side:THREE.DoubleSide,depthWrite:false}),
+ cutLine:new THREE.LineBasicMaterial({color:'#8a6418'}),
+ dim:new THREE.LineBasicMaterial({color:INK,transparent:true,opacity:.8}),
+ pts:new THREE.PointsMaterial({color:INK,size:4,sizeAttenuation:false,clippingPlanes:[cutPlane]})};
+let fillMesh=null,lineObj=null,pathObj=null,ptsObj=null,cutObj=null,dimObj=null;
+
+/* data */
+function decode(img){const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(img,0,0);
+  const d=g.getImageData(0,0,c.width,c.height).data,n=c.width*c.height,L=new Float32Array(n),P=new Float32Array(n);
+  for(let i=0,j=0;i<n;i++,j+=4){L[i]=(d[j]*256+d[j+1])/65535;P[i]=d[j+2]/255}
+  const w=c.width,h=c.height;let Gm=L.slice(),T=new Float32Array(n);const K=4;
+  for(let pass=0;pass<2;pass++){for(let y=0;y<h;y++)for(let x=0;x<w;x++){let s=0,k=0;for(let o=-K;o<=K;o++){const xx=x+o;if(xx>=0&&xx<w){s+=Gm[y*w+xx];k++}}T[y*w+x]=s/k}
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){let s=0,k=0;for(let o=-K;o<=K;o++){const yy=y+o;if(yy>=0&&yy<h){s+=T[yy*w+x];k++}}Gm[y*w+x]=s/k}}
+  return {L,G:Gm,P,w,h}}
+function loadMap(m){if(cache[m.file])return cache[m.file];return cache[m.file]=new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(decode(im));im.onerror=no;im.src=m.file})}
+function samp(A,w,h,r,c){r=Math.max(0,Math.min(h-1.001,r));c=Math.max(0,Math.min(w-1.001,c));const r0=r|0,c0=c|0,fr=r-r0,fc=c-c0,i=r0*w+c0;return (A[i]*(1-fc)+A[i+1]*fc)*(1-fr)+(A[i+w]*(1-fc)+A[i+w+1]*fc)*fr}
+
+/* model: outer relief skin, inner wall, lip, floor; plus a record for drawings and probing */
+function model(){
+  const m=MAPS[S.i][S.view]||MAPS[S.i].wide,mp=m._d;
+  const rowOf=tau=>(m.a1-tau)/(m.a1-m.a0)*(mp.h-1),colOf=b=>(b-m.b0)/(m.b1-m.b0)*(mp.w-1);
+  const bAt=th=>{const s=Math.sin(th)*S.width;return s>=0?s*m.b1:-s*m.b0};
+  const Ro=new Float32Array(NY*(NT+1)),E=new Float32Array(NY*(NT+1));
+  for(let j=0;j<NY;j++){const tau=m.a0+(m.a1-m.a0)*j/(NY-1),rr=rowOf(tau),lp=samp(mp.G,mp.w,mp.h,rr,colOf(0));
+    for(let i=0;i<=NT;i++){const th=i/NT*Math.PI*2,c=colOf(bAt(th)),l=samp(mp.G,mp.w,mp.h,rr,c);Ro[j*(NT+1)+i]=Math.min(.8,.13+.5*(lp+(l-lp)*S.relief));E[j*(NT+1)+i]=samp(mp.P,mp.w,mp.h,rr,c)}}
+  return {m,mp,Ro,E,rowOf,colOf,bAt}}
+
+function build(){
+  const md=model();G=md;const {Ro,E}=md,ring=NT+1;
+  const pos=[],col=[],idx=[];const cIn=new THREE.Color('#d9d5cc'),cG=new THREE.Color('#c99a3c');
+  for(let j=0;j<NY;j++){const y=j/(NY-1)*H;for(let i=0;i<=NT;i++){const th=i/NT*Math.PI*2,r=Ro[j*ring+i];pos.push(Math.sin(th)*r,y,Math.cos(th)*r);const g=E[j*ring+i]>S.gold?1:0;col.push(g?cG.r:cIn.r,g?cG.g:cIn.g,g?cG.b:cIn.b)}}
+  for(let j=0;j<NY-1;j++)for(let i=0;i<NT;i++){const a=j*ring+i,b=a+1,c=a+ring,d=c+1;idx.push(a,c,b,b,c,d)}
+  const I=pos.length/3;
+  for(let j=0;j<NY;j++){const yy=.03+j/(NY-1)*(H-.03);for(let i=0;i<=NT;i++){const k=(j*ring+i)*3,x=pos[k],z=pos[k+2],r=Math.hypot(x,z),f=Math.max(.01,r-TH)/(r||1);pos.push(x*f,yy,z*f);col.push(cIn.r,cIn.g,cIn.b)}}
+  for(let j=0;j<NY-1;j++)for(let i=0;i<NT;i++){const a=I+j*ring+i,b=a+1,c=a+ring,d=c+1;idx.push(a,b,c,b,d,c)}
+  for(let i=0;i<NT;i++){const a=(NY-1)*ring+i,b=a+1,c=I+(NY-1)*ring+i,d=c+1;idx.push(a,c,b,b,c,d)}
+  const cb=pos.length/3;pos.push(0,0,0);col.push(cIn.r,cIn.g,cIn.b);const ci=pos.length/3;pos.push(0,.03,0);col.push(cIn.r,cIn.g,cIn.b);
+  for(let i=0;i<NT;i++){idx.push(cb,i+1,i);idx.push(ci,I+i,I+i+1)}
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));geo.setIndex(idx);geo.computeVertexNormals();
+  const nr=geo.attributes.normal;for(const base of [0,I])for(let j=0;j<NY;j++){const a=base+j*ring,b=a+NT;const x=nr.getX(a)+nr.getX(b),y=nr.getY(a)+nr.getY(b),z=nr.getZ(a)+nr.getZ(b),l=Math.hypot(x,y,z)||1;nr.setXYZ(a,x/l,y/l,z/l);nr.setXYZ(b,x/l,y/l,z/l)}
+  G.geo=geo;G.I=I;
+  if(fillMesh){fillMesh.geometry.dispose();fillMesh.geometry=geo}else{fillMesh=new THREE.Mesh(geo,MAT.fillHidden);scene.add(fillMesh)}
+  // drafting lattice: section rings every 12 rows, meridians every 10 columns; gold where the planet acts
+  const lp=[],lc=[];const ink=new THREE.Color(INK),gd=new THREE.Color(GOLD);
+  const P=(j,i)=>{const r=Ro[j*ring+i],th=i/NT*Math.PI*2;return [Math.sin(th)*r,j/(NY-1)*H,Math.cos(th)*r]};
+  const C=(j,i)=>E[j*ring+i]>S.gold?gd:ink;
+  const rows=[];for(let j=0;j<NY;j+=12)rows.push(j);if(rows[rows.length-1]!==NY-1)rows.push(NY-1);
+  for(const j of rows)for(let i=0;i<NT;i++){const a=P(j,i),b=P(j,i+1),c=C(j,i);lp.push(...a,...b);lc.push(c.r,c.g,c.b,c.r,c.g,c.b)}
+  for(let i=0;i<NT;i+=10)for(let j=0;j<NY-1;j++){const a=P(j,i),b=P(j+1,i),c=C(j,i);lp.push(...a,...b);lc.push(c.r,c.g,c.b,c.r,c.g,c.b)}
+  // planet ridges: short gold strokes wherever the share is high, so the caustic reads as a drawn line
+  for(let j=0;j<NY-1;j+=4)for(let i=0;i<NT;i++){if(E[j*ring+i]>Math.max(S.gold*2.5,.25)&&E[j*ring+i+1]>Math.max(S.gold*2.2,.2)){const a=P(j,i),b=P(j,i+1);lp.push(...a,...b);lc.push(gd.r,gd.g,gd.b,gd.r,gd.g,gd.b)}}
+  if(lineObj){scene.remove(lineObj);lineObj.geometry.dispose()}
+  const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(lp,3));lg.setAttribute('color',new THREE.Float32BufferAttribute(lc,3));
+  lineObj=new THREE.LineSegments(lg,MAT.lines);scene.add(lineObj);
+  // the observed path: a thin gold tube up the front meridian
+  if(pathObj){scene.remove(pathObj);pathObj.geometry.dispose()}
+  const pp=[];for(let j=0;j<NY;j+=3){const r=Ro[j*ring]+.002;pp.push(new THREE.Vector3(0,j/(NY-1)*H,r))}
+  pathObj=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pp),240,.0045,6,false),MAT.path);scene.add(pathObj);
+  // measurements as points
+  if(ptsObj){scene.remove(ptsObj);ptsObj.geometry.dispose();ptsObj=null}
+  const e=EV[S.i],m=md.m;const pts=e.pts.filter(p=>{const tau=p[0]/e.tE;return tau>=m.a0&&tau<=m.a1}).slice(0,1600);
+  const q=[];pts.forEach((p,k)=>{const tau=p[0]/e.tE,y=(tau-m.a0)/(m.a1-m.a0)*H,v=(Math.log10(Math.max(p[1],1))-m.lo)/(m.hi-m.lo),th=((k*.618)%1-.5)*.18,r=.13+.5*Math.max(0,v)+.01;q.push(Math.sin(th)*r,y,Math.cos(th)*r)});
+  const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.Float32BufferAttribute(q,3));ptsObj=new THREE.Points(pg,MAT.pts);scene.add(ptsObj);G.nPts=pts.length;
+  stats();applyMode();section();makeDims();drawPlate();sheetSoon();
+}
+function stats(){const {Ro}=G,ring=NT+1;let xmax=-9,xmin=9,zmax=-9,zmin=9,jw=0,wmax=0,gold=0,n=0;
+  for(let j=0;j<NY;j++){let a=9,b=-9;for(let i=0;i<NT;i++){const r=Ro[j*ring+i],th=i/NT*Math.PI*2,x=Math.sin(th)*r,z=Math.cos(th)*r;a=Math.min(a,x);b=Math.max(b,x);xmin=Math.min(xmin,x);xmax=Math.max(xmax,x);zmin=Math.min(zmin,z);zmax=Math.max(zmax,z);if(G.E[j*ring+i]>S.gold)gold++;n++}
+    if(b-a>wmax){wmax=b-a;jw=j}}
+  let lmin=9,lmax=-9;for(let i=0;i<NT;i++){const r=Ro[(NY-1)*ring+i],x=Math.sin(i/NT*Math.PI*2)*r;lmin=Math.min(lmin,x);lmax=Math.max(lmax,x)}
+  let bmin=9,bmax=-9;for(let i=0;i<NT;i++){const r=Ro[i],x=Math.sin(i/NT*Math.PI*2)*r;bmin=Math.min(bmin,x);bmax=Math.max(bmax,x)}
+  // volume of the wall (outer minus inner), by rings, in cm3
+  let vol=0;const dy=H/(NY-1);for(let j=0;j<NY;j++){let s=0;for(let i=0;i<NT;i++){const r=Ro[j*ring+i],ri=Math.max(.01,r-TH);s+=(r*r-ri*ri)/2*(Math.PI*2/NT)}vol+=s*dy}
+  G.st={xmin,xmax,zmin,zmax,jw,wmax,lmin,lmax,bmin,bmax,gold:gold/n,vol:vol*1000}}  // model units^3 * 1e6 mm3 /1000 = cm3
+
+function applyMode(){const m=S.mode;
+  fillMesh.material=m==='clay'?MAT.clay:MAT.fillHidden;fillMesh.visible=m!=='xray';
+  MAT.lines.opacity=m==='clay'?.22:m==='xray'?.42:.78;MAT.lines.depthTest=m!=='xray';MAT.lines.needsUpdate=true;
+  ptsObj&&(ptsObj.visible=S.pts);
+  document.querySelectorAll('#mode button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===m)))}
+
+/* section cut: clip above Z, draw the cut face and its outline */
+function section(){if(cutObj){scene.remove(cutObj);cutObj.traverse(o=>o.geometry&&o.geometry.dispose());cutObj=null}
+  const on=S.cut<.999;cutPlane.constant=on?S.cut*H:H+1;$('o-cut').textContent=on?(S.cut*H*MM).toFixed(1)+' mm':'Off';
+  if(!on)return;const {Ro}=G,ring=NT+1,jf=S.cut*(NY-1),j0=Math.floor(jf),j1=Math.min(NY-1,j0+1),f=jf-j0,y=S.cut*H;
+  const pos=[],idx=[],oL=[],iL=[];
+  for(let i=0;i<=NT;i++){const th=i/NT*Math.PI*2,r=Ro[j0*ring+i]*(1-f)+Ro[j1*ring+i]*f,ri=Math.max(.01,r-TH),sx=Math.sin(th),cz=Math.cos(th);
+    pos.push(sx*r,y,cz*r,sx*ri,y,cz*ri);oL.push(new THREE.Vector3(sx*r,y+.0005,cz*r));iL.push(new THREE.Vector3(sx*ri,y+.0005,cz*ri))}
+  for(let i=0;i<NT;i++){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);
+  cutObj=new THREE.Group();cutObj.add(new THREE.Mesh(g,MAT.cutFace));
+  cutObj.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(oL),MAT.cutLine));cutObj.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(iL),MAT.cutLine));scene.add(cutObj);
+  G.cutY=y}
+
+/* dimensions: lines in the model, labels projected into the viewport */
+let labels=[];
+function makeDims(){if(dimObj){scene.remove(dimObj);dimObj.geometry.dispose();dimObj=null}$('dims').innerHTML='';labels=[];if(!S.dims)return;
+  const st=G.st,yw=st.jw/(NY-1)*H,seg=[],L=(a,b)=>seg.push(...a,...b),tick=(p,d=.025)=>L([p[0]-d,p[1]-d,p[2]],[p[0]+d,p[1]+d,p[2]]);
+  // overall height, right of the body
+  const xh=st.xmax+.2;L([st.bmax+.03,0,0],[xh+.05,0,0]);L([st.lmax+.03,H,0],[xh+.05,H,0]);L([xh,0,0],[xh,H,0]);tick([xh,0,0]);tick([xh,H,0]);
+  labels.push({p:[xh,H/2,0],t:(H*MM).toFixed(1),v:true});
+  // widest diameter, below the foot
+  const yd=-.16;L([st.xmin,yw,0],[st.xmin,yd-.04,0]);L([st.xmax,yw,0],[st.xmax,yd-.04,0]);L([st.xmin,yd,0],[st.xmax,yd,0]);tick([st.xmin,yd,0]);tick([st.xmax,yd,0]);
+  labels.push({p:[(st.xmin+st.xmax)/2,yd,0],t:'W '+(st.wmax*MM).toFixed(1)});
+  // lip, above the mouth
+  const yl=H+.14;L([st.lmin,H,0],[st.lmin,yl+.04,0]);L([st.lmax,H,0],[st.lmax,yl+.04,0]);L([st.lmin,yl,0],[st.lmax,yl,0]);tick([st.lmin,yl,0]);tick([st.lmax,yl,0]);
+  labels.push({p:[(st.lmin+st.lmax)/2,yl,0],t:'Ø '+((st.lmax-st.lmin)*MM).toFixed(1)});
+  // widest level marker on the left
+  const xl=st.xmin-.16;L([xl,yw,0],[st.xmin-.02,yw,0]);labels.push({p:[xl-.02,yw,0],t:'Z '+(yw*MM).toFixed(1),left:true});
+  if(S.cut<.999){const y=S.cut*H;L([xl,y,0],[st.xmin,y,0]);labels.push({p:[xl-.02,y,0],t:'A-A '+(y*MM).toFixed(1),left:true,gold:true})}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(seg,3));dimObj=new THREE.LineSegments(g,MAT.dim);scene.add(dimObj);
+  labels.forEach(l=>{const d=document.createElement('span');d.className='dim'+(l.v?' v':'')+(l.gold?' gd':'');d.textContent=l.t;$('dims').appendChild(d);l.el=d})}
+const V=new THREE.Vector3();
+function placeLabels(){const w=box.clientWidth,h=box.clientHeight;labels.forEach(l=>{V.set(...l.p).project(cam);let x=(V.x*.5+.5)*w,y=(-V.y*.5+.5)*h;if(l.left)x-=l.el.offsetWidth/2;l.el.style.left=x+'px';l.el.style.top=y+'px'})}
+
+/* scale bar follows zoom */
+function scaleBar(){const w=box.clientWidth,uPerPx=(cam.right-cam.left)/cam.zoom/w,mmPerPx=uPerPx*MM;const nice=[5,10,20,25,50,100];let mm=nice[0];for(const n of nice)if(n/mmPerPx<=130)mm=n;$('sbar').style.width=(mm/mmPerPx).toFixed(1)+'px';$('stxt').textContent=mm+' mm'}
+
+/* probe: hover the body to read the light it holds */
+const ray=new THREE.Raycaster(),mv=new THREE.Vector2();
+box.addEventListener('pointermove',ev=>{if(!fillMesh||!G)return;const r=box.getBoundingClientRect();mv.set((ev.clientX-r.left)/r.width*2-1,-(ev.clientY-r.top)/r.height*2+1);ray.setFromCamera(mv,cam);
+  const hit=ray.intersectObject(fillMesh,false).find(h=>h.point.y<=cutPlane.constant+1e-4&&h.face&&h.face.a<G.I);
+  const pk=$('pick');if(!hit){pk.style.display='none';$('pk1').textContent='Hover the body';$('pk2').textContent='';return}
+  pk.style.display='block';pk.style.left=(ev.clientX-r.left)+'px';pk.style.top=(ev.clientY-r.top)+'px';
+  const ring=NT+1,v=hit.face.a,j=Math.floor(v/ring),i=v%ring,th=i/NT*Math.PI*2,m=G.m,mp=G.mp,tau=m.a0+(m.a1-m.a0)*j/(NY-1),b=G.bAt(th);
+  const l=samp(mp.L,mp.w,mp.h,G.rowOf(tau),G.colOf(b)),A=Math.pow(10,m.lo+l*(m.hi-m.lo)),p=samp(mp.P,mp.w,mp.h,G.rowOf(tau),G.colOf(b)),e=EV[S.i];
+  const day=tau*e.tE,deg=(th*180/Math.PI+360)%360,rmm=G.Ro[j*ring+i]*MM;
+  $('pk1').textContent=`Z ${(j/(NY-1)*H*MM).toFixed(1)} mm | theta ${deg.toFixed(1)} | r ${rmm.toFixed(1)} mm`;
+  $('pk2').textContent=`Day ${day>=0?'+':''}${day.toFixed(1)} | ${A.toFixed(2)}x | planet +${((Math.pow(10,.25*Math.pow(Math.min(1,p),1/.6))-1)*100).toFixed(0)} pct`});
+box.addEventListener('pointerleave',()=>{$('pick').style.display='none'});
+
+/* lens plate */
+function drawPlate(){const c=$('plate'),g=c.getContext('2d'),W=c.width,Hh=c.height,img=g.createImageData(W,Hh),mp=G.mp,m=G.m;
+  for(let y=0;y<Hh;y++){const r=y/(Hh-1)*(mp.h-1);for(let x=0;x<W;x++){const cc=x/(W-1)*(mp.w-1),l=samp(mp.L,mp.w,mp.h,r,cc),p=samp(mp.P,mp.w,mp.h,r,cc),q=(y*W+x)*4,v=Math.pow(l,1.45)*232+6;
+    img.data[q]=Math.min(255,v+p*210);img.data[q+1]=Math.min(255,v+p*150);img.data[q+2]=Math.min(255,v*1.02+p*40);img.data[q+3]=255}}
+  g.putImageData(img,0,0);const X=b=>(b-m.b0)/(m.b1-m.b0)*W;
+  g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=1.5;g.beginPath();g.moveTo(X(0),0);g.lineTo(X(0),Hh);g.stroke();
+  g.setLineDash([5,4]);g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=1;g.strokeRect(X(m.b0*S.width),1,X(m.b1*S.width)-X(m.b0*S.width),Hh-2);g.setLineDash([])}
+
+/* drawing sheet: front + side elevations, plan, section A-A, notes, title block */
+let shT=0;const sheetSoon=()=>{clearTimeout(shT);shT=setTimeout(drawSheet,120)};
+function drawSheet(){if(!G)return;const c=$('sheet'),dpr=Math.min(2,devicePixelRatio||1),Wc=Math.max(980,c.parentElement.clientWidth),Hc=Math.round(Wc/1.414);
+  c.width=Math.round(Wc*dpr);c.height=Math.round(Hc*dpr);c.style.height=Hc+'px';const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
+  const W=Wc,Hh=Hc,u=W/1000;   // u: one thousandth of the sheet width
+  g.fillStyle='#f4f3ee';g.fillRect(0,0,W,Hh);g.strokeStyle=INK;g.fillStyle=INK;
+  const F=(s,w=400)=>`${s*u}px "Berkeley Mono", monospace`;
+  // border and zone marks
+  const B=14*u;g.lineWidth=1.4;g.strokeRect(B,B,W-2*B,Hh-2*B);g.lineWidth=.6;g.strokeRect(B+8*u,B+8*u,W-2*B-16*u,Hh-2*B-16*u);
+  g.font=F(9);g.textAlign='center';g.textBaseline='middle';
+  for(let k=0;k<8;k++){const x=B+8*u+(W-2*B-16*u)*(k+.5)/8;g.fillText(String(k+1),x,B+4*u);g.fillText(String(k+1),x,Hh-B-4*u);if(k){const xx=B+8*u+(W-2*B-16*u)*k/8;g.beginPath();g.moveTo(xx,B);g.lineTo(xx,B+8*u);g.moveTo(xx,Hh-B);g.lineTo(xx,Hh-B-8*u);g.stroke()}}
+  for(let k=0;k<5;k++){const y=B+8*u+(Hh-2*B-16*u)*(k+.5)/5;g.fillText('ABCDE'[k],B+4*u,y);g.fillText('ABCDE'[k],W-B-4*u,y)}
+  const {Ro,st}=G,ring=NT+1;
+  // scale: fit the 150 mm height into ~46% of the sheet height
+  const s=(Hh*.46)/H,mmS=s/MM,baseY=B+8*u+(Hh-2*B-16*u)*.73;
+  const prof=(ang)=>{const xs=[],ys=[];for(let j=0;j<NY;j++){let a=9,b=-9;for(let i=0;i<NT;i++){const th=i/NT*Math.PI*2,r=Ro[j*ring+i],x=(ang?Math.cos(th):Math.sin(th))*r;a=Math.min(a,x);b=Math.max(b,x)}xs.push([a,b]);ys.push(j/(NY-1)*H)}return {xs,ys}};
+  const elev=(cx,ang,title)=>{const p=prof(ang);g.lineWidth=1.2;g.beginPath();p.xs.forEach((x,j)=>{const X=cx+x[0]*s,Y=baseY-p.ys[j]*s;j?g.lineTo(X,Y):g.moveTo(X,Y)});g.stroke();
+    g.beginPath();p.xs.forEach((x,j)=>{const X=cx+x[1]*s,Y=baseY-p.ys[j]*s;j?g.lineTo(X,Y):g.moveTo(X,Y)});g.stroke();
+    g.beginPath();g.moveTo(cx+p.xs[0][0]*s,baseY);g.lineTo(cx+p.xs[0][1]*s,baseY);g.moveTo(cx+p.xs[NY-1][0]*s,baseY-H*s);g.lineTo(cx+p.xs[NY-1][1]*s,baseY-H*s);g.stroke();
+    // hidden inner wall
+    g.setLineDash([4*u,3*u]);g.lineWidth=.6;g.beginPath();p.xs.forEach((x,j)=>{if(j<4)return;const X=cx+(x[0]+TH)*s,Y=baseY-Math.max(.03,p.ys[j])*s;j>4?g.lineTo(X,Y):g.moveTo(X,Y)});g.stroke();
+    g.beginPath();p.xs.forEach((x,j)=>{if(j<4)return;const X=cx+(x[1]-TH)*s,Y=baseY-Math.max(.03,p.ys[j])*s;j>4?g.lineTo(X,Y):g.moveTo(X,Y)});g.stroke();
+    // centreline
+    g.setLineDash([14*u,3*u,2*u,3*u]);g.beginPath();g.moveTo(cx,baseY+14*u);g.lineTo(cx,baseY-H*s-14*u);g.stroke();g.setLineDash([]);
+    // gold: observed path on the front elevation, gold regions as a stipple
+    if(!ang){g.strokeStyle=GOLD;g.lineWidth=1.4;g.beginPath();for(let j=0;j<NY;j++){const Y=baseY-j/(NY-1)*H*s;j?g.lineTo(cx,Y):g.moveTo(cx,Y)}g.stroke();g.strokeStyle=INK}
+    g.fillStyle=GOLD;for(let j=0;j<NY;j+=2)for(let i=0;i<NT;i+=2){const th=i/NT*Math.PI*2,cz=Math.cos(th);if(ang?Math.sin(th)<.15:cz<.15)continue;if(G.E[j*ring+i]>S.gold){const r=Ro[j*ring+i],x=(ang?Math.cos(th):Math.sin(th))*r;g.fillRect(cx+x*s-.6*u,baseY-j/(NY-1)*H*s-.6*u,1.2*u,1.2*u)}}
+    g.fillStyle=INK;
+    // dims: height and widest
+    const xr=cx+Math.max(...p.xs.map(x=>x[1]))*s+16*u;dimV(xr,baseY,baseY-H*s,(H*MM).toFixed(1));
+    let jw=0,wm=0;p.xs.forEach((x,j)=>{if(x[1]-x[0]>wm){wm=x[1]-x[0];jw=j}});const yb=baseY+22*u;
+    g.lineWidth=.5;g.beginPath();g.moveTo(cx+p.xs[jw][0]*s,baseY-p.ys[jw]*s);g.lineTo(cx+p.xs[jw][0]*s,yb+4*u);g.moveTo(cx+p.xs[jw][1]*s,baseY-p.ys[jw]*s);g.lineTo(cx+p.xs[jw][1]*s,yb+4*u);g.stroke();
+    dimH(cx+p.xs[jw][0]*s,cx+p.xs[jw][1]*s,yb,(wm*MM).toFixed(1));
+    g.font=F(9.5);g.textAlign='center';g.fillText(title,cx,baseY+48*u);g.lineWidth=.6;g.beginPath();g.moveTo(cx-40*u,baseY+54*u);g.lineTo(cx+40*u,baseY+54*u);g.stroke()};
+  function tk(x,y){g.beginPath();g.moveTo(x-3*u,y+3*u);g.lineTo(x+3*u,y-3*u);g.stroke()}
+  function dimV(x,y0,y1,t){g.lineWidth=.6;g.beginPath();g.moveTo(x,y0);g.lineTo(x,y1);g.stroke();tk(x,y0);tk(x,y1);g.save();g.translate(x-5*u,(y0+y1)/2);g.rotate(-Math.PI/2);g.font=F(9);g.textAlign='center';g.fillText(t,0,0);g.restore()}
+  function dimH(x0,x1,y,t){g.lineWidth=.6;g.beginPath();g.moveTo(x0,y);g.lineTo(x1,y);g.stroke();tk(x0,y);tk(x1,y);g.font=F(9);g.textAlign='center';g.fillText(t,(x0+x1)/2,y-6*u)}
+  const ext=Math.max(st.xmax-st.xmin,st.zmax-st.zmin)*s,colW=(W-2*B-16*u)/4.2;
+  elev(B+8*u+colW*.62,0,'FRONT ELEVATION');
+  elev(B+8*u+colW*1.62,1,'SIDE ELEVATION');
+  // plan: rings at nine heights, lip heavy
+  {const cx=B+8*u+colW*2.62,cy=baseY-H*s*.5;g.lineWidth=.5;
+   for(let n=0;n<9;n++){const j=Math.round(n/8*(NY-1));g.globalAlpha=n===8?1:.45;g.lineWidth=n===8?1.2:.5;g.beginPath();for(let i=0;i<=NT;i++){const th=i/NT*Math.PI*2,r=Ro[j*ring+(i%NT)];const X=cx+Math.sin(th)*r*s,Y=cy+Math.cos(th)*r*s;i?g.lineTo(X,Y):g.moveTo(X,Y)}g.stroke()}g.globalAlpha=1;
+   g.setLineDash([14*u,3*u,2*u,3*u]);g.lineWidth=.5;g.beginPath();g.moveTo(cx-ext*.62,cy);g.lineTo(cx+ext*.62,cy);g.moveTo(cx,cy-ext*.62);g.lineTo(cx,cy+ext*.62);g.stroke();g.setLineDash([]);
+   // section line A-A through the seam plane
+   g.lineWidth=1.2;g.beginPath();g.moveTo(cx,cy-ext*.66);g.lineTo(cx,cy-ext*.56);g.moveTo(cx,cy+ext*.56);g.lineTo(cx,cy+ext*.66);g.stroke();g.font=F(10);g.fillText('A',cx+8*u,cy-ext*.66);g.fillText('A',cx+8*u,cy+ext*.66);
+   g.fillStyle=GOLD;g.beginPath();g.arc(cx,cy+Ro[(NY-1)*ring]*s,2.2*u,0,Math.PI*2);g.fill();g.fillStyle=INK;
+   g.font=F(9.5);g.fillText('PLAN',cx,baseY+48*u);g.lineWidth=.6;g.beginPath();g.moveTo(cx-40*u,baseY+54*u);g.lineTo(cx+40*u,baseY+54*u);g.stroke()}
+  // section A-A: the wall in the plane of the seam, hatched
+  {const cx=B+8*u+colW*3.62;const sideAt=(j,i)=>Ro[j*ring+i];
+   const wall=(i,sg)=>{const out=[],inn=[];for(let j=0;j<NY;j++){const r=sideAt(j,i);out.push([cx+sg*r*s,baseY-j/(NY-1)*H*s]);inn.push([cx+sg*Math.max(.01,r-TH)*s,baseY-Math.max(.03,j/(NY-1)*H)*s])}return {out,inn}};
+   for(const [i,sg] of [[0,1],[NT/2,-1]]){const w=wall(i,sg);g.save();g.beginPath();w.out.forEach((p,k)=>k?g.lineTo(...p):g.moveTo(...p));for(let k=w.inn.length-1;k>=0;k--)g.lineTo(...w.inn[k]);g.closePath();g.fillStyle=i===0?'rgba(200,150,46,.35)':'rgba(17,17,16,.12)';g.fill();g.clip();
+     g.strokeStyle=i===0?GOLD:INK;g.lineWidth=.4;for(let k=-Hh;k<W;k+=4*u){g.beginPath();g.moveTo(k,baseY+10);g.lineTo(k+H*s+20,baseY-H*s-10);g.stroke()}g.restore();
+     g.lineWidth=1.1;g.strokeStyle=INK;g.beginPath();w.out.forEach((p,k)=>k?g.lineTo(...p):g.moveTo(...p));g.stroke();g.beginPath();w.inn.forEach((p,k)=>k?g.lineTo(...p):g.moveTo(...p));g.stroke()}
+   // floor slab
+   const rb0=Ro[0]*s,rb1=Ro[NT/2]*s;g.fillStyle='rgba(17,17,16,.12)';g.fillRect(cx-rb1,baseY-.03*s,rb0+rb1,.03*s);g.lineWidth=1.1;g.strokeRect(cx-rb1,baseY-.03*s,rb0+rb1,.03*s);g.fillStyle=INK;
+   g.setLineDash([14*u,3*u,2*u,3*u]);g.lineWidth=.5;g.beginPath();g.moveTo(cx,baseY+14*u);g.lineTo(cx,baseY-H*s-14*u);g.stroke();g.setLineDash([]);
+   // wall thickness callout
+   const jy=Math.round(NY*.62),r=Ro[jy*ring]*s,yy=baseY-jy/(NY-1)*H*s;g.lineWidth=.5;g.beginPath();g.moveTo(cx+r,yy);g.lineTo(cx+r+34*u,yy-26*u);g.lineTo(cx+r+70*u,yy-26*u);g.stroke();g.font=F(8.5);g.textAlign='left';g.fillText('WALL 1.4',cx+r+36*u,yy-31*u);g.textAlign='center';
+   g.font=F(9.5);g.fillText('SECTION A-A',cx,baseY+48*u);g.lineWidth=.6;g.beginPath();g.moveTo(cx-40*u,baseY+54*u);g.lineTo(cx+40*u,baseY+54*u);g.stroke()}
+  // notes, bottom left
+  {const x=B+16*u,y=Hh-B-8*u-104*u+8*u;g.textAlign='left';g.font=F(8.5);const e=EV[S.i];
+   const N=['NOTES','1. HEIGHT IS TIME: '+((G.m.a1-G.m.a0)*e.tE).toFixed(1)+' DAYS OVER 150 MM.','2. AROUND THE BODY: SOURCE OFFSET, FIELD WIDTH '+Math.round(S.width*100)+' PCT.','3. GOLD WHERE PLANET SHARE EXCEEDS '+Math.round(S.gold*100)+' PCT. GOLD LINE = OBSERVED PATH.','4. WALL 1.4 MM. FLOOR 3.0 MM. SURFACES TO BE LEFT AS SOLVED.','5. DO NOT SCALE. DRAFT FOR STUDY ONLY.'];
+   N.forEach((t,k)=>{g.fillStyle=k?INK:MUTE;g.fillText(t,x,y+k*14*u)});g.fillStyle=INK}
+  // title block, bottom right
+  {const tw=330*u,th=104*u,x=W-B-8*u-tw,y=Hh-B-8*u-th,e=EV[S.i],me=META[e.name];g.lineWidth=1;g.strokeRect(x,y,tw,th);
+   const row=[0,34,56,78,104].map(v=>y+v*u),cx=[x,x+128*u,x+228*u,x+tw];g.lineWidth=.5;
+   [1,2,3].forEach(k=>{g.beginPath();g.moveTo(x,row[k]);g.lineTo(x+tw,row[k]);g.stroke()});g.beginPath();g.moveTo(cx[1],row[1]);g.lineTo(cx[1],row[4]);g.moveTo(cx[2],row[1]);g.lineTo(cx[2],row[4]);g.stroke();
+   g.textAlign='left';g.textBaseline='alphabetic';g.font=`900 ${20*u}px Albertus, Georgia, serif`;g.fillText('PLANET VESSELS',x+10*u,y+24*u);
+   g.font=F(7);g.fillStyle=MUTE;const lab=(t,xx,yy)=>{g.fillStyle=MUTE;g.font=F(6.5);g.fillText(t,xx+6*u,yy+9*u);g.fillStyle=INK;g.font=F(8.5)};
+   g.textAlign='right';g.fillStyle=MUTE;g.font=F(7.5);g.fillText('PV-FORM '+(S.i+1)+'/5',x+tw-8*u,y+14*u);g.fillText(S.view==='close'?'CLOSE-UP FIELD':'WHOLE EVENT',x+tw-8*u,y+26*u);g.textAlign='left';
+   lab('TITLE',cx[0],row[1]);g.fillText(e.name,cx[0]+6*u,row[1]+19*u);
+   lab('MATERIAL',cx[1],row[1]);g.fillText(me.mat.toUpperCase(),cx[1]+6*u,row[1]+19*u);
+   lab('SCALE | UNITS',cx[2],row[1]);g.fillText('FIT | MM',cx[2]+6*u,row[1]+19*u);
+   lab('PLANET',cx[0],row[2]);g.fillText(me.line.toUpperCase(),cx[0]+6*u,row[2]+19*u);
+   lab('VOLUME',cx[1],row[2]);g.fillText(st.vol.toFixed(1)+' CM3',cx[1]+6*u,row[2]+19*u);
+   lab('GOLD',cx[2],row[2]);g.fillText((st.gold*100).toFixed(1)+' PCT',cx[2]+6*u,row[2]+19*u);
+   lab('DRAWN',cx[0],row[3]);g.fillText('PV STUDY | D04',cx[0]+6*u,row[3]+19*u);
+   lab('DATA',cx[1],row[3]);g.fillText(e.planet?'TWO-BODY LENS':'SINGLE LENS',cx[1]+6*u,row[3]+19*u);
+   lab('SHEET',cx[2],row[3]);g.fillText((S.i+1)+' OF 5',cx[2]+6*u,row[3]+19*u)}
+  $('shSize').textContent=`${e2n(EV[S.i].name)} | regenerated ${new Date().toISOString().slice(11,19)} UTC`}
+const e2n=n=>n+(S.view==='close'?' | close-up field':' | whole event');
+
+/* facts */
+const sci=q=>{const ex=Math.floor(Math.log10(q)),m=q/10**ex,sup='⁰¹²³⁴⁵⁶⁷⁸⁹';return m.toFixed(1)+' × 10⁻'+String(-ex).split('').map(d=>sup[d]).join('')};
+function facts(){const e=EV[S.i],me=META[e.name],st=G.st,Amax=Math.max(...e.A);
+  const rows=[['Year',me.yr],['Planet',me.planet],['Mass ratio',e.q?sci(e.q):'none'],['Peak brightening',Amax.toFixed(Amax<2?2:1)+'x'],['Einstein time',e.tE.toFixed(1)+' days'],['Measurements',e.pts.length.toLocaleString()],['Telescopes',[...new Set(e.obs)].join(', ')],['Widest',(st.wmax*MM).toFixed(1)+' mm'],['Wall volume',st.vol.toFixed(1)+' cm3'],['Gold area',(st.gold*100).toFixed(1)+' pct']];
+  $('facts').innerHTML='';rows.forEach(([a,b])=>{const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=a;dd.textContent=String(b);$('facts').append(dt,dd)});
+  $('ttl').textContent=e.name;$('blurb').textContent=me.blurb;$('mnote').textContent=S.view==='close'?me.close:'';$('hudEv').textContent=e.name}
+
+/* UI */
+const press=(sel,f)=>document.querySelectorAll(sel).forEach(b=>b.setAttribute('aria-pressed',String(f(b))));
+function evList(){$('evs').innerHTML=EV.map((e,i)=>`<button data-i="${i}" aria-pressed="${i===S.i}"><canvas width="44" height="64"></canvas><span>${e.name}</span><i class="${e.planet?'p':''}">${e.planet?'Planet':'Lone'}</i></button>`).join('');
+  EV.forEach((e,i)=>{const c=document.querySelector(`#evs button[data-i="${i}"] canvas`),g=c.getContext('2d'),A=e.A,n=A.length,lo=Math.min(...e.A0.concat(A).map(Math.log10)),hi=Math.max(...A.map(Math.log10));
+    g.strokeStyle=e.planet?GOLD:INK;g.lineWidth=1.4;g.beginPath();for(let k=0;k<n;k+=3){const y=62-k/(n-1)*60,r=3+17*(Math.log10(A[k])-lo)/(hi-lo);k?g.lineTo(22+r,y):g.moveTo(22+r,y)}g.stroke();
+    g.beginPath();for(let k=0;k<n;k+=3){const y=62-k/(n-1)*60,r=3+17*(Math.log10(A[k])-lo)/(hi-lo);k?g.lineTo(22-r,y):g.moveTo(22-r,y)}g.stroke()});
+  $('evCount').textContent=String(EV.length).padStart(2,'0')}
+$('evs').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;S.view='wide';select(+b.dataset.i)});
+$('view').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||b.disabled)return;S.view=b.dataset.v;select(S.i)});
+$('mode').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;S.mode=b.dataset.m;applyMode()});
+$('cube').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;setView(b.dataset.c)});
+let rbT=0;const soon=f=>{clearTimeout(rbT);rbT=setTimeout(f,50)};
+[['width',v=>Math.round(v*100)+'%',()=>soon(()=>{build();facts()})],['relief',v=>Math.round(v*100)+'%',()=>soon(()=>{build();facts()})],['gold',v=>Math.round(v*100)+'%',()=>soon(()=>{build();facts()})],['cut',null,()=>{section();makeDims();}]].forEach(([id,f,after])=>$(id).addEventListener('input',ev=>{S[id]=+ev.target.value;f&&($('o-'+id).textContent=f(ev.target.value));after()}));
+const tog=(id,k,after)=>{const b=$(id);b.setAttribute('aria-pressed',String(S[k]));b.addEventListener('click',()=>{S[k]=!S[k];b.setAttribute('aria-pressed',String(S[k]));after&&after()})};
+tog('tDims','dims',makeDims);tog('tPts','pts',applyMode);tog('tGrid','grid',applyMode);tog('tTurn','turn');
+$('bFull').addEventListener('click',()=>{box.classList.toggle('full');$('bFull').textContent=box.classList.contains('full')?'Exit full':'Full screen';resize()});
+addEventListener('keydown',ev=>{if(ev.key==='Escape'){box.classList.remove('full');$('bFull').textContent='Full screen';$('shot').classList.remove('on');resize()}});
+const showShot=(url,txt)=>{$('shotImg').src=url;$('shotTxt').textContent=txt;$('shot').classList.add('on')};
+// files leave through the viewer's own save prompt; STL travels inside a zip
+let DL=null;(async()=>{try{DL=window.claude&&await window.claude.use('downloads')}catch(e){DL=null}})();
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=u=>{let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0};
+function zip1(name,data){const nm=new TextEncoder().encode(name),d=new Uint8Array(data),cr=crc32(d),L=new DataView(new ArrayBuffer(30)),C=new DataView(new ArrayBuffer(46)),E=new DataView(new ArrayBuffer(22));
+  [[0,0x04034b50,4],[4,20,2],[6,0,2],[8,0,2],[10,0,2],[12,0x21,2],[14,cr,4],[18,d.length,4],[22,d.length,4],[26,nm.length,2],[28,0,2]].forEach(([o,v,n])=>n===4?L.setUint32(o,v,true):L.setUint16(o,v,true));
+  [[0,0x02014b50,4],[4,20,2],[6,20,2],[8,0,2],[10,0,2],[12,0,2],[14,0x21,2],[16,cr,4],[20,d.length,4],[24,d.length,4],[28,nm.length,2],[30,0,2],[32,0,2],[34,0,2],[36,0,2],[38,0,4],[42,0,4]].forEach(([o,v,n])=>n===4?C.setUint32(o,v,true):C.setUint16(o,v,true));
+  const cdOff=30+nm.length+d.length;[[0,0x06054b50,4],[4,0,2],[6,0,2],[8,1,2],[10,1,2],[12,46+nm.length,4],[16,cdOff,4],[20,0,2]].forEach(([o,v,n])=>n===4?E.setUint32(o,v,true):E.setUint16(o,v,true));
+  return new Blob([L.buffer,nm,d,C.buffer,nm,E.buffer])}
+async function save(data,name){if(!DL){$('outNote').textContent='Saving is not available in this view.';return false}
+  try{await DL.save({filename:name,data});$('outNote').textContent='Saved '+name;return true}catch(e){$('outNote').textContent=e&&e.code==='declined'?'Save cancelled.':'Could not save here ('+(e&&e.code||'error')+').';return false}}
+const dataURLBlob=u=>{const b=atob(u.split(',')[1]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new Blob([a])};
+$('bSnap').addEventListener('click',()=>{R.render(scene,cam);save(dataURLBlob(cv.toDataURL('image/png')),`planet-vessel-${EV[S.i].name.toLowerCase()}-viewport.png`)});
+$('bSheet').addEventListener('click',()=>{drawSheet();save(dataURLBlob($('sheet').toDataURL('image/png')),`planet-vessel-${EV[S.i].name.toLowerCase()}-drawing.png`)});
+$('bSTL').addEventListener('click',()=>{const geo=G.geo,p=geo.attributes.position.array,ix=geo.index.array,nt=ix.length/3,buf=new ArrayBuffer(84+nt*50),dv=new DataView(buf);
+  const hd='Planet Vessels '+EV[S.i].name+' '+S.view+' mm';for(let k=0;k<80;k++)dv.setUint8(k,k<hd.length?hd.charCodeAt(k):32);dv.setUint32(80,nt,true);
+  let o=84;const v=(k,a)=>p[ix[k]*3+a]*MM;
+  for(let t=0;t<nt;t++){const k=t*3,ax=v(k,0),ay=-v(k,2),az=v(k,1),bx=v(k+1,0),by=-v(k+1,2),bz=v(k+1,1),cx=v(k+2,0),cy=-v(k+2,2),cz=v(k+2,1);
+    let nx=(by-ay)*(cz-az)-(bz-az)*(cy-ay),ny=(bz-az)*(cx-ax)-(bx-ax)*(cz-az),nz=(bx-ax)*(cy-ay)-(by-ay)*(cx-ax),l=Math.hypot(nx,ny,nz)||1;
+    [nx/l,ny/l,nz/l,ax,ay,az,bx,by,bz,cx,cy,cz].forEach((f,q)=>dv.setFloat32(o+q*4,f,true));dv.setUint16(o+48,0,true);o+=50}
+  const name=`planet-vessel-${EV[S.i].name.toLowerCase()}-${S.view}`;save(zip1(name+'.stl',buf),name+'-stl.zip').then(ok=>{if(ok)$('outNote').textContent=`${name}.stl in zip | ${nt.toLocaleString()} triangles | z up, mm`})});
+$('shotX').addEventListener('click',()=>$('shot').classList.remove('on'));
+
+async function select(i){S.i=i;const e=EV[i],hasClose=!!MAPS[i].close;if(!hasClose)S.view='wide';
+  press('#evs button',b=>+b.dataset.i===i);press('#view button',b=>b.dataset.v===S.view);document.querySelector('#view [data-v=close]').disabled=!hasClose;
+  const m=MAPS[i][S.view];try{m._d=await loadMap(m)}catch(err){$('load').textContent='Lens map failed to load. Reload to retry.';return}
+  if(S.i!==i)return;$('load')&&$('load').remove();build();facts()}
+
+function resize(){const w=box.clientWidth,h=box.clientHeight;R.setSize(w,h,false);const a=w/h,v=1.25;cam.left=-v*a;cam.right=v*a;cam.top=v;cam.bottom=-v;cam.updateProjectionMatrix();sheetSoon()}
+new ResizeObserver(resize).observe(box);resize();setView('iso',false);
+new ResizeObserver(sheetSoon).observe(document.querySelector('.sheet'));
+let vis=true;new IntersectionObserver(es=>es.forEach(e=>vis=e.isIntersecting)).observe(box);
+const CD=new THREE.Vector3();
+function loop(){requestAnimationFrame(loop);if(!vis&&!box.classList.contains('full'))return;cam.getWorldDirection(CD);gridG.visible=S.grid&&Math.abs(CD.y)>.14;const dv=S.dims&&Math.abs(CD.y)<.9;if(dimObj)dimObj.visible=dv;$('dims').style.display=dv?'':'none';ctl.autoRotate=S.turn&&!RM;ctl.update();R.render(scene,cam);placeLabels();scaleBar()}
+loop();
+// HUD: position, progress, rulers
+const ruler=$('ruler'),ruler2=$('ruler2');
+addEventListener('scroll',()=>{const y=scrollY,max=document.documentElement.scrollHeight-innerHeight,p=max>0?y/max:0;$('hudBar').style.width=(p*100)+'%';$('hudPos').textContent=`Y ${String(Math.round(y)).padStart(5,'0')} | ${(p*100).toFixed(1).padStart(4,'0')}%`;
+  ruler.style.backgroundPosition=`right 0 top ${-y}px,right 0 top ${-y}px`;ruler2.style.backgroundPosition=`left 0 top ${-y}px,left 0 top ${-y}px`;
+  let cur='[A] Workspace';document.querySelectorAll('[data-sec]').forEach(s=>{if(s.getBoundingClientRect().top<innerHeight*.4)cur=s.dataset.sec});$('hudSec').textContent=cur},{passive:true});
+Promise.all([fetch('events.json').then(r=>r.json()),fetch('maps.json').then(r=>r.json()),document.fonts.load('400 12px "Berkeley Mono"'),document.fonts.load('900 20px Albertus')]).then(([ev,mp])=>{EV=ev;MAPS=ev.map(e=>mp.find(m=>m.name===e.name));evList();select(0)}).catch(()=>{$('load').textContent='The collection failed to load. Reload to retry.'});
+}
+</script>
+</body></html>

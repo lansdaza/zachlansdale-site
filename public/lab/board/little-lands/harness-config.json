@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "packageId": "com.zach.littlelands",
+  "appId": "417ed3da-dfc9-44d4-855d-25d82f1d340c",
+  "name": "Little Lands",
+  "sdkVersion": "1.0.0-beta.6",
+  "entry": "index.html",
+  "model": "model.tflite",
+  "modelSha256": "3f8918056b7f427d5f510a623709db904f637b108022e84ca0aaf2d573a85a43",
+  "icon": "icon.svg"
+}

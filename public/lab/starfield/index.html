@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Roman Starfield</title>
+<meta name="claude:search" content="An interactive particle studio that turns a space telescope image into tens of thousands of moving points of light sampled from its real pixels. Load an image of a star field or nebula, then set motion, palette, trails and a touch lens that bends the field like gravity. Dark observatory display with a control panel; a generative art and motion tool similar to a particle visualizer.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a quiet instrument; the image does the talking
+   IDEA: an observatory quick-look display, a live plate you tune by hand
+   PICTURE: the particle field itself, full width, edge to edge
+   COLOUR+TYPE: near-black sky, warm ink, one ember accent #ff7a45; Instrument Sans
+   LAYOUT: slim title row, stage, controls beside (wide) or below (phone) */
+:root{color-scheme:light dark;--bg:light-dark(#f4f3ef,#0b0c10);--ink:light-dark(#121316,#e9e7e1);--mute:light-dark(#5d6068,#9a9ca4);--line:light-dark(#dcdad3,#23252c);--panel:light-dark(#ffffff,#121419);--acc:#ff7a45}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 28px;padding:18px max(3vw,16px) 14px}
+.top h1{margin:0;font-size:clamp(28px,3.4vw,36px);line-height:1.05;font-weight:600;letter-spacing:-.01em}
+.top p{margin:0;color:var(--mute);font-size:15px;max-width:62ch}
+.top a{color:inherit}
+</style>
+<header class="top"><h1>Starfield</h1><p>Every point of light is sampled from a real pixel. Save an image from <a href="https://science.nasa.gov/mission/roman-space-telescope/first-images/">Roman's first images</a>, load it here, and set it moving.</p></header>
+
+<style>
+.app{display:grid;grid-template-columns:minmax(0,1fr) 300px;border-top:1px solid var(--line)}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;background:#05060a;min-height:min(78vh,760px);overflow:hidden;touch-action:none;cursor:crosshair}
+@media(max-width:900px){.stage{min-height:62vh}}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tag{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:8px;color:#d3d5dc;font-size:13px;pointer-events:none}
+.tag span{background:rgba(5,6,10,.62);padding:4px 10px;border-radius:99px;backdrop-filter:blur(6px)}
+.drop{position:absolute;inset:12px;border:1.5px dashed var(--acc);border-radius:14px;display:none;place-items:center;color:#fff;font-size:18px;background:rgba(5,6,10,.55)}
+.stage.over .drop{display:grid}
+.shot{position:absolute;inset:0;display:none;place-items:center;background:rgba(5,6,10,.88);padding:20px;z-index:3;cursor:default}
+.shot.on{display:grid}
+.shot figure{margin:0;display:grid;gap:12px;justify-items:center}
+.shot img{max-width:100%;max-height:68vh;border-radius:6px;box-shadow:0 10px 40px #000}
+.shot figcaption{color:#d3d5dc;font-size:14px;text-align:center;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center}
+.shot .btn{color:#fff;border-color:#444}
+</style>
+<main class="app">
+<section class="stage" id="stage" aria-label="Particle field">
+<canvas id="cv"></canvas>
+<div class="tag"><span id="src">Simulated star field. Load a Roman image for real data</span><span id="hint">Drag across the field to bend the light</span></div>
+<div class="drop">Drop to sample this image</div>
+<div class="shot" id="shot"><figure><img id="shotImg" alt="Snapshot of the particle field"><figcaption>Long-press or right-click to save <button class="btn" id="shotClose">Close</button></figcaption></figure></div>
+</section>
+
+<style>
+.panel{background:var(--panel);border-left:1px solid var(--line);padding:18px 18px 26px;display:grid;gap:20px;align-content:start}
+@media(max-width:900px){.panel{border-left:0;border-top:1px solid var(--line);grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px 32px}}
+.grp{display:grid;gap:8px;align-content:start}
+.grp h2{margin:0;font-size:13px;font-weight:600;color:var(--mute)}
+.seg,.acts{display:flex;flex-wrap:wrap;gap:6px}
+.btn,.seg button{font:inherit;font-size:14px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#1a0800;font-weight:600}
+.btn:focus-visible,.seg button:focus-visible,input:focus-visible,label.file:focus-within{outline:2px solid var(--acc);outline-offset:2px}
+.file{position:relative;overflow:hidden}.file input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:16px}
+.row{display:grid;grid-template-columns:5.6em minmax(0,1fr) 3.4em;align-items:center;gap:10px;font-size:14px}
+.row output{text-align:right;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--acc);height:30px;margin:0}
+.sw{display:none;gap:8px}.sw.on{display:flex}
+.sw input{width:48px;height:40px;border:1px solid var(--line);border-radius:8px;padding:2px;background:none}
+.chip{width:14px;height:14px;border-radius:50%;margin-right:7px;flex:none}
+.note{margin:0;font-size:13px;color:var(--mute)}
+</style>
+<aside class="panel">
+<div class="grp"><h2>Source</h2><div class="acts"><label class="btn pri file">Load image<input type="file" id="file" accept="image/*"></label><button class="btn" id="demo">Simulated field</button></div><p class="note">JPG or PNG. Big files are scaled to 800px before sampling.</p></div>
+<div class="grp"><h2>Motion</h2><div class="seg" id="modes"><button data-m="still">Still</button><button data-m="drift">Drift</button><button data-m="orbit">Orbit</button><button data-m="ripple">Ripple</button></div></div>
+<div class="grp"><h2>Palette</h2><div class="seg" id="pals"></div><div class="sw" id="sw"><input type="color" id="c0" value="#0b1030" aria-label="Shadow colour"><input type="color" id="c1" value="#3a5bff" aria-label="Mid colour"><input type="color" id="c2" value="#f4f1ff" aria-label="Highlight colour"></div></div>
+<div class="grp"><h2>Field</h2>
+<div class="row"><label for="count">Particles</label><input type="range" id="count" min="4000" max="60000" step="1000" value="20000"><output id="o-count">20k</output></div>
+<div class="row"><label for="gamma">Contrast</label><input type="range" id="gamma" min="0.6" max="4" step="0.1" value="2"><output id="o-gamma">2.0</output></div>
+<div class="row"><label for="size">Size</label><input type="range" id="size" min="0.5" max="3" step="0.1" value="1.2"><output id="o-size">1.2</output></div>
+<div class="row"><label for="speed">Speed</label><input type="range" id="speed" min="0" max="2" step="0.05" value="0.6"><output id="o-speed">0.60</output></div>
+<div class="row"><label for="trail">Trails</label><input type="range" id="trail" min="0" max="0.92" step="0.01" value="0.7"><output id="o-trail">70%</output></div>
+<div class="row"><label for="coh">Cohesion</label><input type="range" id="coh" min="0.01" max="0.2" step="0.005" value="0.06"><output id="o-coh">0.060</output></div>
+<div class="row"><label for="lens">Lens</label><input type="range" id="lens" min="0" max="240" step="5" value="110"><output id="o-lens">110px</output></div>
+</div>
+<div class="grp"><h2>Actions</h2><div class="acts"><button class="btn" id="scatter">Scatter</button><button class="btn" id="pause">Pause</button><button class="btn" id="snap">Snapshot</button></div></div>
+</aside>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const cv=$('cv'),ctx=cv.getContext('2d'),stage=$('stage');
+const srcC=document.createElement('canvas'),sctx=srcC.getContext('2d',{willReadFrequently:true});
+const S={mode:'drift',pal:'source',count:20000,gamma:2,size:1.2,speed:.6,trail:.7,coh:.06,lens:110,paused:false};
+const PALS={source:['Source',null],infrared:['Infrared',['#0b0420','#a02a8c','#ff7a45','#fff0c8']],abyss:['Abyss',['#021018','#0b6f8a','#3ff0d0','#effffb']],mono:['Mono',['#0a0a0a','#8a8a8a','#ffffff']],custom:['Custom',null]};
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+function grad(st,t){const n=st.length-1,f=Math.min(n-1e-6,Math.max(0,t*n)),i=Math.floor(f),u=f-i,a=hex(st[i]),b=hex(st[i+1]);return a.map((v,k)=>Math.round(v+(b[k]-v)*u))}
+function stopsNow(){return S.pal==='custom'?[$('c0').value,$('c1').value,$('c2').value]:PALS[S.pal][1]}
+const q=v=>Math.min(5,Math.floor(v*6/256));
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+let W=0,H=0,N=0,starN=0,nb=0,sky=[5,6,10],t=0,last=performance.now();
+let ox,oy,hx,hy,x,y,vx,vy,lum,ph,R,G,B,bin,order,start,binStyle=[],binRGB=[],sprites=new Map();
+const ptr={x:-1e4,y:-1e4,on:false};
+
+function alloc(n){[ox,oy,hx,hy,x,y,vx,vy,lum,ph]=Array.from({length:10},()=>new Float32Array(n));R=new Uint8Array(n);G=new Uint8Array(n);B=new Uint8Array(n);bin=new Uint8Array(n)}
+
+function sample(){
+  const iw=srcC.width,ih=srcC.height,d=sctx.getImageData(0,0,iw,ih).data,L=new Float32Array(iw*ih);
+  for(let i=0,j=0;i<L.length;i++,j+=4)L[i]=(.2126*d[j]+.7152*d[j+1]+.0722*d[j+2])/255;
+  const st=[];
+  for(let yy=1;yy<ih-1;yy++)for(let xx=1;xx<iw-1;xx++){const i=yy*iw+xx,v=L[i];if(v<.55)continue;
+    if(v>L[i-1]&&v>L[i-iw]&&v>L[i-iw-1]&&v>L[i-iw+1]&&v>=L[i+1]&&v>=L[i+iw]&&v>=L[i+iw-1]&&v>=L[i+iw+1])st.push(i)}
+  const jit=new Map(st.map(i=>[i,Math.random()*.02]));st.sort((a,b)=>L[b]+jit.get(b)-L[a]-jit.get(a));
+  N=S.count;alloc(N);
+  const nStar=Math.min(st.length,Math.floor(N*.3));
+  const put=(k,px,py,i)=>{ox[k]=px/iw;oy[k]=py/ih;lum[k]=L[i];const j=i*4;R[k]=d[j];G[k]=d[j+1];B[k]=d[j+2];ph[k]=Math.random()*6.283};
+  let k=0;
+  for(;k<nStar;k++){const i=st[k];put(k,i%iw+.5,Math.floor(i/iw)+.5,i)}
+  const cum=new Float64Array(L.length);let s=0;
+  for(let i=0;i<L.length;i++){const v=L[i];s+=Math.pow(v,S.gamma)*(1-.85*v**12)+1e-7;cum[i]=s}
+  for(;k<N;k++){const r=Math.random()*s;let lo=0,hi=L.length-1;while(lo<hi){const m=(lo+hi)>>1;if(cum[m]<r)lo=m+1;else hi=m}put(k,lo%iw+Math.random(),Math.floor(lo/iw)+Math.random(),lo)}
+  starN=Math.min(nStar,400);
+  layout(true);colorize();
+}
+
+function layout(reset){
+  if(!N||!W)return;
+  const ar=srcC.width/srcC.height;let dw=W,dh=W/ar;if(dh<H){dh=H;dw=H*ar}
+  const offx=(W-dw)/2,offy=(H-dh)/2;
+  for(let i=0;i<N;i++){hx[i]=offx+ox[i]*dw;hy[i]=offy+oy[i]*dh;
+    if(reset){x[i]=W/2+(Math.random()-.5)*24;y[i]=H/2+(Math.random()-.5)*24;vx[i]=vy[i]=0}}
+}
+
+function colorize(){
+  if(!N)return;
+  const st=stopsNow(),NB=st?64:216;binStyle=[];binRGB=[];sprites=new Map();
+  for(let b=0;b<NB;b++){let c,a;
+    if(st){c=grad(st,b/(NB-1));a=.22+.6*b/(NB-1)}
+    else{c=[Math.floor(b/36),Math.floor(b/6)%6,b%6].map(v=>Math.min(255,v*51+24));a=.6}
+    binRGB.push(c);binStyle.push(`rgba(${c[0]},${c[1]},${c[2]},${a})`)}
+  for(let i=0;i<N;i++)bin[i]=st?Math.min(63,Math.floor(Math.pow(lum[i],.75)*64)):q(R[i])*36+q(G[i])*6+q(B[i]);
+  const cnt=new Uint32Array(NB+1);for(let i=0;i<N;i++)cnt[bin[i]+1]++;for(let b=0;b<NB;b++)cnt[b+1]+=cnt[b];
+  start=cnt.slice();order=new Uint32Array(N);const pos=cnt.slice();for(let i=0;i<N;i++)order[pos[bin[i]]++]=i;nb=NB;
+  sky=st?grad(st,0).map(v=>Math.round(v*.5)):[5,6,10];
+  stage.style.background=`rgb(${sky})`;ctx.globalCompositeOperation='source-over';ctx.fillStyle=`rgb(${sky})`;ctx.fillRect(0,0,W,H);
+}
+
+function sprite(b){let g=sprites.get(b);if(g)return g;g=document.createElement('canvas');g.width=g.height=64;
+  const c=g.getContext('2d'),[r,gg,bb]=binRGB[b],rg=c.createRadialGradient(32,32,0,32,32,32);
+  rg.addColorStop(0,'rgba(255,255,255,1)');rg.addColorStop(.08,`rgba(${r},${gg},${bb},.9)`);rg.addColorStop(.3,`rgba(${r},${gg},${bb},.16)`);rg.addColorStop(1,`rgba(${r},${gg},${bb},0)`);
+  c.fillStyle=rg;c.fillRect(0,0,64,64);sprites.set(b,g);return g}
+
+function update(){
+  const cx=W/2,cy=H/2,Rm=Math.hypot(cx,cy),k=S.coh,damp=.86,Ln=S.lens,amp=Math.min(W,H)*.035,m=S.mode;
+  for(let i=0;i<N;i++){
+    let tx=hx[i],ty=hy[i];
+    if(m==='drift'){const a=Math.sin(tx*.006+t*.9)+Math.cos(ty*.007-t*.7)+Math.sin((tx-ty)*.003+t*.4),am=amp*(1.15-lum[i]);tx+=Math.cos(a*2.2)*am;ty+=Math.sin(a*2.2)*am}
+    else if(m==='orbit'){const dx=tx-cx,dy=ty-cy,w=t*.5/(.25+Math.hypot(dx,dy)/Rm),c=Math.cos(w),s=Math.sin(w);tx=cx+dx*c-dy*s;ty=cy+dx*s+dy*c}
+    else if(m==='ripple'){const dx=tx-cx,dy=ty-cy,r=Math.hypot(dx,dy)+1e-3,f=Math.sin(r*.025-t*3)*amp*.6*(1-lum[i]*.5);tx+=dx/r*f;ty+=dy/r*f}
+    if(ptr.on&&Ln>0){const dx=tx-ptr.x,dy=ty-ptr.y,d2=dx*dx+dy*dy;
+      if(d2<Ln*Ln*4){const d=Math.sqrt(d2)+1e-3,f=Ln*Ln/(d2+Ln*Ln*.12)*Ln*.3*(1-d/(2*Ln));tx+=dx/d*f;ty+=dy/d*f}}
+    vx[i]=(vx[i]+(tx-x[i])*k)*damp;vy[i]=(vy[i]+(ty-y[i])*k)*damp;x[i]+=vx[i];y[i]+=vy[i];
+  }
+}
+
+function draw(now){
+  ctx.globalCompositeOperation='lighter';const z=S.size;
+  for(let b=0;b<nb;b++){const s0=start[b],s1=start[b+1];if(s0===s1)continue;ctx.beginPath();
+    for(let j=s0;j<s1;j++){const i=order[j],s=z*(.6+lum[i]*.9);ctx.rect(x[i]-s/2,y[i]-s/2,s,s)}
+    ctx.fillStyle=binStyle[b];ctx.fill()}
+  for(let i=0;i<starN;i++){const l=lum[i];if(l<.6)break;
+    ctx.globalAlpha=(.5+.4*Math.sin(now*.002*(1+ph[i]*.3)+ph[i]))*l*l*.8;
+    const r=z*(3+l*l*9);ctx.drawImage(sprite(bin[i]),x[i]-r,y[i]-r,r*2,r*2)}
+  ctx.globalAlpha=1;
+}
+
+function frame(now){
+  requestAnimationFrame(frame);
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(S.paused||!N||!W)return;
+  t+=dt*S.speed;
+  ctx.globalCompositeOperation='source-over';ctx.fillStyle=`rgba(${sky},${1-S.trail})`;ctx.fillRect(0,0,W,H);
+  update();draw(now);
+}
+
+function resize(){W=stage.clientWidth;H=stage.clientHeight;const dpr=Math.min(2,devicePixelRatio||1);
+  cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.fillStyle=`rgb(${sky})`;ctx.fillRect(0,0,W,H);layout(false)}
+
+function makeDemo(){
+  const w=900,h=600,c=sctx,rnd=rng(11);srcC.width=w;srcC.height=h;
+  const band=x=>h*.64-x*.3+Math.sin(x*.01)*30,gauss=()=>{let u=0;while(!u)u=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(6.283*rnd())};
+  const blob=(x,y,r,k,a)=>{const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(${k},${a})`);g.addColorStop(1,`rgba(${k},0)`);c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2)};
+  c.globalCompositeOperation='source-over';c.fillStyle='#04050a';c.fillRect(0,0,w,h);
+  const cols=[[255,110,60],[255,170,90],[40,150,180],[180,70,160]];
+  c.globalCompositeOperation='lighter';
+  for(let i=0;i<90;i++){const x=rnd()*w;blob(x,band(x)+gauss()*70,40+rnd()*200,cols[Math.floor(rnd()*4)],.08+rnd()*.12)}
+  c.globalCompositeOperation='source-over';
+  for(let i=0;i<26;i++){const x=rnd()*w;blob(x,band(x)+gauss()*25,20+rnd()*70,[2,2,6],.35)}
+  c.globalCompositeOperation='lighter';
+  for(let i=0;i<11000;i++){const x=rnd()*w,y=rnd()<.6?band(x)+gauss()*60:rnd()*h,v=Math.pow(rnd(),6),tt=rnd(),col=tt<.3?[170,200,255]:tt<.8?[255,245,230]:[255,200,140];
+    c.fillStyle=`rgba(${col},${.25+v*.75})`;c.fillRect(x,y,1,1);if(v>.45)blob(x+.5,y+.5,1.5+v*3.5,col,v*.9)}
+  c.globalCompositeOperation='source-over';
+}
+
+function loadFile(f){
+  if(!f||!f.type.startsWith('image/'))return;
+  $('src').textContent='Reading '+f.name+'…';
+  const u=URL.createObjectURL(f),im=new Image();
+  im.onload=()=>{const sc=Math.min(1,800/Math.max(im.naturalWidth,im.naturalHeight));
+    srcC.width=Math.max(1,Math.round(im.naturalWidth*sc));srcC.height=Math.max(1,Math.round(im.naturalHeight*sc));
+    sctx.drawImage(im,0,0,srcC.width,srcC.height);URL.revokeObjectURL(u);sample();$('src').textContent='Sampled from '+f.name};
+  im.onerror=()=>{$('src').textContent='Could not read that image. Try a JPG or PNG.'};
+  im.src=u;
+}
+
+// controls
+const press=(box,attr,val)=>box.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[attr]===val)));
+$('pals').innerHTML=Object.keys(PALS).map(k=>{const st=PALS[k][1],bg=k==='source'?'conic-gradient(#ff7a45,#ffd27a,#7ad0ff,#b46cff,#ff7a45)':k==='custom'?'linear-gradient(90deg,#0b1030,#3a5bff,#f4f1ff)':`linear-gradient(90deg,${st.join(',')})`;
+  return `<button data-p="${k}"><i class="chip" style="background:${bg}"></i>${PALS[k][0]}</button>`}).join('');
+$('modes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.mode=b.dataset.m;press($('modes'),'m',S.mode)});
+$('pals').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.pal=b.dataset.p;press($('pals'),'p',S.pal);$('sw').classList.toggle('on',S.pal==='custom');colorize()});
+['c0','c1','c2'].forEach(id=>$(id).addEventListener('input',()=>{if(S.pal==='custom')colorize()}));
+const FMT={count:v=>Math.round(v/1000)+'k',gamma:v=>(+v).toFixed(1),size:v=>(+v).toFixed(1),speed:v=>(+v).toFixed(2),trail:v=>Math.round(v*100)+'%',coh:v=>(+v).toFixed(3),lens:v=>v+'px'};
+Object.keys(FMT).forEach(id=>{const el=$(id);
+  el.addEventListener('input',()=>{S[id]=+el.value;$('o-'+id).textContent=FMT[id](el.value)});
+  if(id==='count'||id==='gamma')el.addEventListener('change',sample)});
+$('file').addEventListener('change',e=>{loadFile(e.target.files[0]);e.target.value=''});
+$('demo').addEventListener('click',()=>{makeDemo();sample();$('src').textContent='Simulated star field. Load a Roman image for real data'});
+$('scatter').addEventListener('click',()=>{for(let i=0;i<N;i++){const dx=x[i]-W/2,dy=y[i]-H/2,d=Math.hypot(dx,dy)+1,f=20+Math.random()*50;vx[i]+=dx/d*f+(Math.random()-.5)*20;vy[i]+=dy/d*f+(Math.random()-.5)*20}});
+$('pause').addEventListener('click',()=>{S.paused=!S.paused;$('pause').textContent=S.paused?'Resume':'Pause'});
+$('snap').addEventListener('click',()=>{$('shotImg').src=cv.toDataURL('image/png');$('shot').classList.add('on')});
+$('shotClose').addEventListener('click',()=>$('shot').classList.remove('on'));
+addEventListener('keydown',e=>{if(e.key==='Escape')$('shot').classList.remove('on')});
+
+// pointer lens + drag-drop
+const at=e=>{const r=stage.getBoundingClientRect();ptr.x=e.clientX-r.left;ptr.y=e.clientY-r.top};
+stage.addEventListener('pointerdown',e=>{if(e.target.closest('.shot'))return;at(e);ptr.on=true});
+stage.addEventListener('pointermove',e=>{at(e);if(e.pointerType==='mouse'&&!e.target.closest('.shot'))ptr.on=true});
+['pointerup','pointercancel','pointerleave'].forEach(n=>stage.addEventListener(n,e=>{if(!(n==='pointerup'&&e.pointerType==='mouse'))ptr.on=false}));
+stage.addEventListener('dragover',e=>{e.preventDefault();stage.classList.add('over')});
+stage.addEventListener('dragleave',()=>stage.classList.remove('over'));
+stage.addEventListener('drop',e=>{e.preventDefault();stage.classList.remove('over');loadFile(e.dataTransfer.files[0])});
+
+// start
+if(innerWidth<600){S.count=12000;$('count').value=12000;$('o-count').textContent='12k'}
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)S.mode='still';
+press($('modes'),'m',S.mode);press($('pals'),'p',S.pal);
+resize();const ro=new ResizeObserver(resize);ro.observe(stage);
+makeDemo();sample();requestAnimationFrame(frame);
+}
+</script>
+</body></html>

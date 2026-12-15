@@ -1,0 +1,30 @@
+{
+ "id": "copy-2026-12-14-pulse",
+ "title": "Meet my family",
+ "from": "Pulse, said plainly",
+ "edits": [
+  {
+   "page": "About",
+   "label": "Parts: third circle text",
+   "t": "kv",
+   "k": "parts",
+   "row": "Loose wire",
+   "v": "The human part. My wife, my daughter and our dog, the reason I care how any of this turns out."
+  },
+  {
+   "page": "About",
+   "label": "Parts: third circle name",
+   "t": "kvkey",
+   "k": "parts",
+   "row": "Loose wire",
+   "v": "Pulse"
+  },
+  {
+   "page": "About",
+   "label": "Button under Pulse",
+   "t": "site",
+   "k": "wireBtn",
+   "v": "Meet my family"
+  }
+ ]
+}

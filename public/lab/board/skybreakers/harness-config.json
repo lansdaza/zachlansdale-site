@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "packageId": "com.zach.skybreakers",
+  "appId": "cfda0c6f-88cb-4e63-9163-6a0008cde995",
+  "name": "Skybreakers",
+  "sdkVersion": "1.0.0-beta.6",
+  "entry": "index.html",
+  "model": "model.tflite",
+  "modelSha256": "32fb80482b974e09e142985cf0210c712726f1ad289a532b21d2edcd84fbc8a5",
+  "icon": "icon.svg"
+}

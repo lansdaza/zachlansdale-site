@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MIRROR Build Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE  a technical instrument for one maker: calm, exact, a little luminous
+   IDEA   a service twin: the open MIRROR modelled from Zach's photos, with the step's part glowing like a lit component on a bench
+   PICTURE the live 3D MIRROR filling the left of the screen; the camera flies to each step, plugs glide into sockets, at the end it stands up and the glass lights
+   COLOUR warm instrument grey ground, graphite and aluminium model, one signal orange for "touch this", red only for danger
+   TYPE   Geist for everything, Geist Mono for part numbers and readouts
+   LAYOUT laptop: model left (full height) with HUD, step card right; phone: model on top (46% height), card scrolls below, nav pinned */
+:root{color-scheme:light dark;--bg:light-dark(#e9e8e4,#0c0d0e);--panel:light-dark(#f5f4f1,#121315);--ink:light-dark(#141414,#ecebe6);--soft:light-dark(#6a6965,#8f8e89);--line:light-dark(#d5d3cd,#26272a);--chip:light-dark(#ecebe7,#1a1b1e);--act:light-dark(#ff5a1f,#ff6d38);--actbg:light-dark(#ffe9df,#2a1810);--stop:light-dark(#df2f28,#ff5a50);--stopbg:light-dark(#fbe3e1,#2b1413);--okc:light-dark(#1d7a4e,#62d39a);--okbg:light-dark(#e3f1e8,#10241a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
+button{font:inherit;color:inherit}
+code,.mono{font-family:"Geist Mono",ui-monospace,monospace}
+:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+.app{position:fixed;inset:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,440px);grid-template-rows:minmax(0,1fr)}
+.view{position:relative;overflow:clip;background:var(--bg)}
+.view canvas{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none}
+.hud{position:absolute;pointer-events:none;font-size:13px;background:color-mix(in srgb,var(--panel) 82%,transparent);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.hud-tl{left:16px;top:16px}
+.hud-tl b{display:block;font-size:17px;font-weight:600;letter-spacing:-.01em}
+.hud-tl span{color:var(--soft)}
+.hud-tr{right:16px;top:16px;text-align:right;color:var(--soft)}
+.hint{font-size:12px}
+.view.panning canvas{cursor:grab}
+.hud-br{right:16px;bottom:14px;color:var(--soft);display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.sbar-scale{height:6px;border:1.5px solid var(--ink);border-top:0;opacity:.7}
+.tools{position:absolute;left:16px;bottom:14px;display:flex;gap:8px;flex-wrap:wrap}
+.tb{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 88%,transparent);backdrop-filter:blur(8px);cursor:pointer;font-size:14px;font-weight:500}
+.tb:hover{border-color:var(--ink)}
+.tb.on{border-color:var(--act);color:var(--act)}
+#tags{position:absolute;inset:0;pointer-events:none}
+#leads{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.tag{position:absolute;padding:5px 10px;border-radius:7px;font-size:13.5px;font-weight:600;white-space:nowrap;background:var(--panel);border:1px solid var(--line);box-shadow:0 4px 18px rgb(0 0 0 / .08)}
+.tag.act{border-color:var(--act);color:var(--act)}
+.tag.stop{border-color:var(--stop);color:var(--stop);background:var(--stopbg)}
+.tag small{display:block;font-weight:400;color:var(--soft);font-size:12px}
+#tip{position:absolute;pointer-events:none;padding:4px 9px;border-radius:6px;background:var(--ink);color:var(--bg);font-size:13px;opacity:0;transition:opacity .12s;white-space:nowrap}
+.detail{position:absolute;left:16px;bottom:66px;width:min(380px,calc(100% - 32px));background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px 6px;box-shadow:0 10px 40px rgb(0 0 0 / .1)}
+.detail h4{margin:0 0 2px;font-size:13px;font-weight:600;color:var(--soft)}
+.detail svg{width:100%;height:auto;display:block}
+.detail svg text{font-family:Geist,system-ui,sans-serif;fill:var(--ink)}
+.detail .pinc{fill:var(--panel);stroke:var(--ink);stroke-width:2.5}
+.detail .cap{fill:var(--act)}
+.bfig .fghost{fill:rgba(0,0,0,.25);stroke:#fff;stroke-width:2;stroke-dasharray:5 4}
+.bfig .ftgt{fill:rgba(255,106,43,.22);stroke:#ff6a2b;stroke-width:3}
+.bfig .fdim{fill:rgba(0,0,0,.45)}
+.bfig .farr{fill:none;stroke:#ff6a2b;stroke-width:3.5;stroke-linecap:round}
+.bfig .ftag{fill:rgba(12,12,12,.86);stroke:rgba(255,255,255,.25)}
+.bfig .ftag.hot{stroke:#ff6a2b;stroke-width:1.5}
+.bfig text{fill:#fff;font:600 12px Geist,system-ui,sans-serif}
+.bfig text.b{font-size:12.5px;font-weight:700;fill:#ff8a55}
+.bfig .fnum{font:700 12px Geist,system-ui,sans-serif;fill:#fff;paint-order:stroke;stroke:#000;stroke-width:3px}
+.detail .ghost{fill:none;stroke:var(--ink);stroke-width:2;stroke-dasharray:5 4;opacity:.5}
+.phc.fig svg{display:block;width:100%;height:auto}
+.lb svg{width:100%;display:block}
+.detail .dim{opacity:.25}
+.detail .body{fill:var(--chip);stroke:var(--ink);stroke-width:2.5}
+.detail .knob{fill:var(--ink)}
+.detail .slot{fill:var(--panel);stroke:var(--ink);stroke-width:1.5}
+#nogl{position:absolute;inset:0;display:none;place-items:center;padding:24px;text-align:center;color:var(--soft)}
+.side{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;background:var(--panel);border-left:1px solid var(--line);height:100%}
+.sbar{display:flex;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.sb{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:14px;font-weight:500}
+.sb:hover{border-color:var(--ink)}
+.sb.stopb{color:var(--stop);border-color:color-mix(in srgb,var(--stop) 45%,transparent)}
+#panel{overflow-y:auto;padding:22px 22px 30px}
+.sh{display:flex;gap:16px;align-items:flex-start}
+.num{font-weight:600;font-size:58px;line-height:.86;letter-spacing:-.05em;font-variant-numeric:tabular-nums;flex:none}
+.phs{font-size:13px;color:var(--soft)}
+h1{font-size:28px;line-height:1.1;letter-spacing:-.025em;margin:3px 0 0;font-weight:600;text-wrap:balance}
+h2{font-size:13px;margin:22px 0 8px;font-weight:600;color:var(--soft)}
+.parts{display:flex;flex-wrap:wrap;gap:6px}
+.pc{display:flex;align-items:baseline;gap:8px;border:1px solid var(--line);border-radius:9px;padding:7px 10px;background:var(--chip);cursor:pointer;text-align:left;min-height:40px}
+.pc:hover{border-color:var(--act)}
+.pc b{font-size:14px;font-weight:600}
+.pc code{font-size:12px;color:var(--soft)}
+.pc .q{font-family:"Geist Mono",monospace;font-size:12.5px;color:var(--act)}
+ol.do{list-style:none;margin:0;padding:0;counter-reset:d}
+ol.do li{counter-increment:d}
+ol.do button{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:12px 0;cursor:pointer;font-size:16px;line-height:1.45}
+ol.do button::before{content:counter(d);display:grid;place-items:center;width:30px;height:30px;border:1.5px solid var(--ink);border-radius:50%;font-weight:600;font-size:13.5px;font-variant-numeric:tabular-nums}
+ol.do button.ck::before{content:"\2713";background:var(--act);border-color:var(--act);color:#fff}
+ol.do button.ck span{color:var(--soft)}
+ol.do b{font-weight:600}
+.box{border-radius:10px;padding:12px 14px;margin-top:10px;font-size:15px}
+.box .bt{display:block;font-weight:600;margin-bottom:2px}
+.okb{background:var(--okbg)}.okb .bt{color:var(--okc)}
+.nob{background:var(--stopbg)}.nob .bt{color:var(--stop)}
+.cam{background:var(--actbg);border:1.5px solid var(--act)}.cam .bt{color:var(--act)}
+.cam label{display:flex;gap:10px;align-items:center;margin-top:8px;font-weight:600;cursor:pointer;min-height:40px}
+.cam input{width:20px;height:20px;accent-color:var(--act)}
+.note{font-size:14px;color:var(--soft);margin-top:14px}
+.phc{margin-top:18px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--chip);cursor:zoom-in;display:block;width:100%;padding:0;text-align:left}
+.phc .crop{position:relative;aspect-ratio:16/10;overflow:hidden;background:#000}
+.phc img{position:absolute;max-width:none}
+.pbox{position:absolute;border:2.5px solid var(--act);border-radius:6px;box-shadow:0 0 0 9999px rgb(0 0 0 / .32)}
+.phc span{display:block;padding:8px 12px;font-size:13px;color:var(--soft)}
+.tl{display:flex;gap:2px;padding:10px 16px 0;border-top:1px solid var(--line)}
+.tl button{flex:1;height:18px;border:0;padding:0;background:none;cursor:pointer;position:relative}
+.tl button::after{content:"";position:absolute;left:0;right:0;top:7px;height:4px;border-radius:2px;background:var(--line)}
+.tl button.dn::after{background:var(--ink)}
+.tl button.cur::after{background:var(--act);top:5px;height:8px}
+.tl button.gap{margin-left:6px}
+.nav{display:flex;gap:10px;align-items:center;padding:10px 16px 14px}
+.nb{min-height:48px;padding:0 20px;border-radius:12px;font-weight:600;font-size:16px;cursor:pointer;border:1px solid var(--line);background:transparent}
+.nb.pri{background:var(--ink);color:var(--bg);border-color:var(--ink);margin-left:auto}
+.nb:disabled{opacity:.35;cursor:default}
+.stat{font-size:13px;color:var(--soft)}
+dialog{border:1px solid var(--line);border-radius:14px;padding:0;width:min(720px,94vw);max-height:88vh;background:var(--panel);color:var(--ink)}
+dialog::backdrop{background:rgb(0 0 0 / .5)}
+.dh{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel);z-index:1}
+.dh h3{margin:0;font-size:20px;font-weight:600}
+.db{padding:6px 18px 22px;overflow:auto}
+.sl h4{margin:18px 0 6px;font-size:13px;color:var(--soft);font-weight:600}
+.sl button{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:10px 4px;cursor:pointer;min-height:44px}
+.sl button:hover{background:var(--chip)}
+.sl .n{font-family:"Geist Mono",monospace;color:var(--soft)}
+.sl .s{font-size:13px;color:var(--okc);font-weight:600}
+.sl button.cur{background:var(--actbg)}
+.rules li{margin:10px 0}
+.tr{border-top:1px solid var(--line);padding:12px 0}
+.tr b{display:block;font-weight:600}
+.tr p{margin:4px 0 0;font-size:15px}
+#dPhoto{width:min(980px,96vw)}
+#dParts{width:min(1040px,96vw)}
+.pw{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:18px;align-items:start}
+.pph{position:sticky;top:64px}
+.pfr{position:relative;aspect-ratio:1310/1100;overflow:hidden;border-radius:12px;background:#000}
+.pfr img{position:absolute;width:115.42%;left:-1.53%;top:-49.09%}
+.pin{position:absolute;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:rgb(20 20 20 / .78);color:#fff;font:600 12.5px Geist,sans-serif;cursor:pointer;padding:0;box-shadow:0 2px 8px rgb(0 0 0 / .35)}
+.pin.on{background:var(--act);border-color:#fff;transform:translate(-50%,-50%) scale(1.15)}
+.pfr .pbox{transition:all .25s}
+.pnote{font-size:13px;color:var(--soft);margin:8px 2px 0}
+.bom{display:grid;gap:8px}
+.bi{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;text-align:left;border:1px solid var(--line);border-radius:11px;padding:12px;background:var(--chip);cursor:pointer;width:100%}
+.bi:hover,.bi.on{border-color:var(--act)}
+.bi .bn{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;font-weight:600;font-size:12.5px}
+.bi.on .bn{background:var(--act);border-color:var(--act);color:#fff}
+.bi b{font-weight:600}
+.bi code{font-size:12.5px;color:var(--soft);display:block}
+.bi p{margin:5px 0 0;font-size:14px}
+.bi .to{color:var(--soft)}
+.bm{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+.st{font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
+.st.have{color:var(--okc);border-color:color-mix(in srgb,var(--okc) 40%,transparent)}
+.st.coming{color:var(--act);border-color:var(--act);background:var(--actbg)}
+.st.need{color:var(--stop);border-color:color-mix(in srgb,var(--stop) 40%,transparent)}
+.st.later,.st.yours{color:var(--soft)}
+.st.buy{color:var(--act);border-color:color-mix(in srgb,var(--act) 45%,transparent)}
+.src{font-size:12.5px;color:var(--soft)}
+.mini{min-height:32px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-size:12.5px;font-weight:600;cursor:pointer}
+.mini:hover{border-color:var(--act)}
+.bh{font-size:13px;font-weight:600;color:var(--soft);margin:16px 0 4px}
+.tally{font-size:14px;margin:2px 0 10px}
+@media (max-width:760px){.pw{grid-template-columns:1fr}.pph{position:static}}
+.lb{position:relative}
+.lb img{width:100%;display:block}
+.lb .pbox{box-shadow:none}
+@media (max-width:860px){
+ .app{grid-template-columns:1fr;grid-template-rows:46svh minmax(0,1fr)}
+ .side{border-left:0;border-top:1px solid var(--line);min-height:0}
+ .hud-tr{display:none}
+ .detail{bottom:62px;width:min(300px,calc(100% - 32px))}
+ .num{font-size:46px}
+ h1{font-size:24px}
+ #panel{padding:18px 16px 24px}
+ .tag{font-size:12px;padding:4px 8px}
+ .hud-br{display:none}
+ .tb{min-height:34px;padding:0 11px;font-size:13px}
+ .hud{padding:6px 10px}
+ .hud-tl b{font-size:15px}
+}
+@media (min-width:861px) and (max-width:1120px){.hud-tr .hint{display:none}.hud-br{display:none}}
+@media (max-width:420px){.stat{display:none}.sbar{padding:10px 12px}.sb{padding:0 11px;font-size:13px}}
+</style>
+</head>
+<body>
+<div class="app">
+ <div class="view" id="view">
+  <svg id="leads"></svg>
+  <div id="tags"></div>
+  <div class="hud hud-tl"><b>MIRROR retrofit</b><span id="hudStep">Step 1</span></div>
+  <div class="hud hud-tr"><span class="mono" id="readout"></span><br><span class="hint">Drag rotate · two-finger scroll or Shift-drag pan · pinch zoom</span></div>
+  <div class="hud hud-br mono"><div class="sbar-scale" id="scaleBar" style="width:60px"></div><span>10 cm</span></div>
+  <div class="detail" id="detail" hidden><h4 id="detailT"></h4><div id="detailSvg"></div></div>
+  <div class="tools">
+   <button class="tb" id="tReplay" type="button">Replay move</button>
+   <button class="tb" id="tPan" type="button" title="Drag moves the view instead of rotating it">Pan</button>
+   <button class="tb" id="tFit" type="button">Fit</button>
+   <button class="tb" id="tReset" type="button">Reset view</button>
+   <button class="tb on" id="tLabels" type="button">Labels</button>
+  </div>
+  <div id="tip"></div>
+  <div id="nogl">The 3D view couldn't start in this browser. Every step below still has its full instructions and your photo.</div>
+ </div>
+ <aside class="side">
+  <div class="sbar">
+   <button class="sb" id="bParts" type="button">Parts</button>
+   <button class="sb" id="bSteps" type="button">All steps</button>
+   <button class="sb stopb" id="bSafe" type="button">Safety</button>
+   <button class="sb" id="bHelp" type="button">Something wrong?</button>
+  </div>
+  <section id="panel" aria-live="polite"></section>
+  <nav class="tl" id="tl" aria-label="Steps"></nav>
+  <div class="nav">
+   <button class="nb" id="bBack" type="button">Back</button>
+   <span class="stat" id="stat"></span>
+   <button class="nb pri" id="bNext" type="button">Next</button>
+  </div>
+ </aside>
+</div>
+
+<dialog id="dSteps"><div class="dh"><h3>All steps</h3><button class="sb" data-close type="button">Close</button></div><div class="db sl" id="stepList"></div></dialog>
+<dialog id="dSafe"><div class="dh"><h3>Five rules for the whole build</h3><button class="sb" data-close type="button">Close</button></div><div class="db"><ol class="rules">
+<li><b>The MIRROR's own power stays disconnected for good.</b> Its cord comes out of the wall and out of the MIRROR. You'll reuse that cord for the new Mean Well supply.</li>
+<li><b>Never touch the red zone:</b> the MEGMEET board and the black inlet tray beside it, with the blue spade connectors (bottom of the MIRROR). They carry mains voltage, and the board's capacitors can hold a charge after unplugging.</li>
+<li><b>Nothing gets plugged in or unplugged while the Mean Well is in the wall.</b> That includes HDMI. Digital View's manual warns never to connect or disconnect parts of the display system while it's powered. Pull the wall plug first, every time.</li>
+<li><b>Never force a connector.</b> Each one fits only one way. If it won't slide in with light pressure, check its shape and turn it around.</li>
+<li><b>Boards never sit on bare metal.</b> Keep the ALT-1920, the OSD board and the WAGOs on cardboard while you work, and on their plastic supports once mounted. Touch the MIRROR's metal frame before you pick up a board.</li>
+</ol><p class="note">Also leave alone: the pink ribbon cables on the left, and the two white plugs with red and white wires on the top edge of the center shield. Those feed the LED strips at high voltage. If anything smells hot, smokes, clicks or buzzes, pull the wall plug, wait 5 minutes, and send me a photo.</p></div></dialog>
+<dialog id="dHelp"><div class="dh"><h3>Something wrong?</h3><button class="sb" data-close type="button">Close</button></div><div class="db" id="helpList"></div></dialog>
+<dialog id="dParts"><div class="dh"><h3>Parts register</h3><button class="sb" data-close type="button">Close</button></div><div class="db" id="partsBody"></div></dialog>
+<dialog id="dPhoto"><div class="dh"><h3 id="dPhotoT">Your photo</h3><button class="sb" data-close type="button">Close</button></div><div class="db"><div class="lb" id="lb"></div></div></dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+/* =========================================================
+   STEPS
+   ========================================================= */
+const PH=[`Get ready`,`Set up the controller`,`Build the 24 V splitter`,`Free the panel`,`Connect the panel`,`First light`,`Phase 2 · voice and gestures`];
+const PART={resp:[`ReSpeaker XVF3800`,`Seeed · with case`,'resp'],opal:[`Opal C1 camera`,`USB-C`,'opal'],usbc:[`USB-C data cables`,`×2 · yours`,null],alt:[`ALT-1920 controller`,`4176400XX-3`,'alt'],osd:[`OSD button board`,`416100520-3`,'osd'],osdc:[`OSD cable`,`426122200-3`,'osdCable'],pwr:[`Power-in cable, 160 mm`,`426013600-3`,'pwrCable'],bl:[`Backlight cable, 800 mm`,`426068900-3`,'blCable'],lvds:[`LVDS video cable`,`427493700-3 / 427493710-3`,'lvdsCable'],mw:[`Mean Well 24 V / 6.67 A`,`GST160A24-R7B`,'mw'],ad:[`Output adapter`,`DC-PLUG-R7BF-P1J`,'adapter'],pig:[`Female barrel pigtail`,`5.5 × 2.1 mm · 18 AWG`,'pigtail'],sup:[`Board supports`,`adhesive · ×8`,'posts'],vhb:[`Mounting tape`,`Scotch Extreme`,null],ctm:[`Zip-tie mounts`,`stick-on · + ties`,null],ipa:[`Rubbing alcohol`,`+ paper towel`,null],wago:[`WAGO lever connector`,`221-413 · ×2`,'w1'],ac:[`AC cord from the MIRROR`,`IEC C13`,'mw'],hdmi:[`HDMI cable`,`standard`,'hdmi'],mac:[`Mac mini`,`yours`,'mac'],meter:[`Multimeter`,`DC volts`,'meter'],card:[`Cardboard sheet`,`about 30 × 20 cm`,'card'],tape:[`Painter's tape + marker`,`labels`,null],pick:[`Toothpick`,`DIP switches`,null],tw:[`Tweezers or small pliers`,`jumper caps`,null],phone:[`Phone camera`,`photo checks`,null]};
+const INV=['alt','osd','osdc','pwr','bl','lvds','mw','ad','pig','wago','ac','hdmi'];
+const BOM=[
+{k:'alt',n:`ALT-1920 controller`,p:`Digital View 4176400XX-3`,q:`1`,role:`The new brain for the screen. Turns the Mac's HDMI picture into the panel's LVDS signal and switches the backlight.`,to:`On sticky board supports below the LED driver (on cardboard while you work). J3 → video cable, CNB1 → backlight, CNC1 → OSD, PP2 → power, P3 ← HDMI.`,src:`Mouser`,stat:'have',box:[1090,1225,1320,1470],g:'alt'},
+{k:'osd',n:`OSD button board`,p:`Digital View 416100520-3 · OSD 10K digital`,q:`1`,role:`Power button and on-screen menu. Used to set Control = PWM and Frequency = 200 Hz.`,to:`OSD cable → ALT CNC1`,src:`Mouser`,stat:'have',box:[555,1255,770,1580],g:'osd'},
+{k:'osdc',n:`OSD cable, 610 mm`,p:`Digital View 426122200-3`,q:`1`,role:`Links the button board to the controller.`,to:`OSD board socket → ALT CNC1`,src:`Mouser`,stat:'have',box:[268,1200,520,1350],g:'osdCable'},
+{k:'pwr',n:`Power-in cable, 160 mm`,p:`Digital View 426013600-3 · approved for 426013610-3`,q:`1`,role:`Brings 24 V into the controller. Red +, black −.`,to:`ALT PP2 → WAGO +24 V and WAGO GND`,src:`Mouser (second order)`,stat:'have',box:[795,1295,1045,1450],g:'pwrCable'},
+{k:'bl',n:`Backlight cable, 800 mm`,p:`Digital View 426068900-3`,q:`1`,role:`Three ends: control from the ALT, 24 V from the WAGOs, and the plug that feeds the panel's LED driver.`,to:`ALT CNB1 + both WAGOs → LED driver input (bottom edge of the center shield)`,src:`Mouser`,stat:'have',box:[688,968,952,1222],g:'blCable'},
+{k:'lvds',n:`LVDS video cable, 460 mm`,p:`Digital View 427493700-3 · approved substitute 427493710-3 (1000 mm)`,q:`1`,role:`Carries the picture from the controller to the panel. The last missing part.`,to:`ALT J3 → T-Con video input (narrow green board left of the center shield)`,src:`Edge Electronics`,stat:'coming',box:null,g:'lvdsCable'},
+{k:'mw',n:`Mean Well power supply`,p:`GST160A24-R7B · 24 V 6.67 A 160 W`,q:`1`,role:`Powers the controller and the backlight. Digital View asked for at least 6 A.`,to:`Floor beside the MIRROR. DC cord → adapter; AC cord → wall`,src:`TRC Electronics`,stat:'have',box:[35,848,378,1172],g:'mw'},
+{k:'ad',n:`Output adapter`,p:`Mean Well DC-PLUG-R7BF-P1J`,q:`1`,role:`Changes the Mean Well's round 4-pin plug to a 5.5 × 2.1 mm barrel.`,to:`Mean Well DC plug → barrel pigtail`,src:`Mouser`,stat:'have',box:[958,980,1160,1135],g:'adapter'},
+{k:'pig',n:`Female barrel pigtail`,p:`5.5 × 2.1 mm · 18 AWG · 10 A`,q:`1 (from a pack)`,role:`Turns the barrel into two bare wires for the WAGOs. Polarity checked with the meter first.`,to:`Adapter → WAGO +24 V and WAGO GND`,src:`Harfington`,stat:'have',box:[395,995,535,1082],g:'pigtail'},
+{k:'wago',n:`WAGO lever connectors`,p:`WAGO 221-413 · 3-conductor`,q:`2 (pack of 10)`,role:`Two no-solder junctions: one for +24 V, one for ground.`,to:`PSU + ALT + backlight wires, one polarity per WAGO`,src:`Home Depot`,stat:'have',box:[540,988,660,1222],g:'w1'},
+{k:'ac',n:`AC power cord`,p:`IEC C13 · the MIRROR's original`,q:`1`,role:`Mains power for the Mean Well. No longer goes into the MIRROR.`,to:`Wall → Mean Well`,src:`From the MIRROR`,stat:'have',box:[595,572,822,998],g:'mw'},
+{k:'hdmi',n:`HDMI cable`,p:`Standard HDMI`,q:`1`,role:`The picture from the Mac.`,to:`Mac mini → ALT P3`,src:`Yours`,stat:'yours',box:null,g:'hdmi'},
+{k:'mac',n:`Mac mini`,p:`Yours`,q:`1`,role:`The computer that runs your OS and drives the MIRROR.`,to:`HDMI → ALT P3`,src:`Yours`,stat:'yours',box:null,g:'mac'},
+{k:'sup',n:`Adhesive board supports`,p:`Essentra LCBSBM-5-01A-RT · snap-lock, sticky base, for 3.2 mm holes, 8 mm tall`,q:`8 (buy 10)`,role:`Hold the ALT-1920 (4) and the OSD board (4) about 8 mm off the metal, for good. Snap into the board's corner holes, peel, press down. No drilling.`,to:`ALT-1920 corner holes + OSD board corner holes → silver panel`,src:`DigiKey or Mouser · about $1 each`,stat:'buy',box:null,g:'posts'},
+{k:'vhb',n:`Extreme mounting tape`,p:`3M Scotch Extreme double-sided, 1 in wide`,q:`1 roll`,role:`Holds the two WAGOs in place. Also the backup for the supports if you use plain nylon standoffs instead.`,to:`Under each WAGO → silver panel`,src:`Any hardware store`,stat:'buy',box:null,g:null},
+{k:'ctm',n:`Stick-on zip-tie mounts + small zip ties`,p:`About 1 in square mounts · 4–6 in ties`,q:`8–10`,role:`Hold each cable near its plug so the weight never pulls on a socket, especially J3.`,to:`Near J3, CNB1, the WAGOs and where the DC cord comes in`,src:`Any hardware store`,stat:'buy',box:null,g:null},
+{k:'ipa',n:`Rubbing alcohol + paper towel`,p:`70–99% isopropyl`,q:`1`,role:`Cleans each spot so the adhesive actually grips.`,to:`Wipe, let dry, then stick`,src:`Pharmacy or hardware store`,stat:'buy',box:null,g:null},
+{k:'meter',n:`Multimeter`,p:`Any basic meter with DC volts`,q:`1`,role:`One job: confirm which pigtail wire is + before anything gets power (step 13).`,to:`Tool`,src:`Hardware store, about $15–25`,stat:'need',box:null,g:'meter'},
+{k:'resp',n:`ReSpeaker XVF3800 4-mic array, with case`,p:`Seeed Studio`,q:`1`,role:`Far-field voice and wake word, with echo cancellation. Phase 2, after the picture works.`,to:`On a shelf beside the MIRROR · USB-C data cable → Mac mini`,src:`Seeed Studio`,stat:'later',box:[362,778,578,982],g:'resp'},
+{k:'opal',n:`Opal C1 camera`,p:`Black`,q:`1`,role:`Gestures and presence. Phase 2.`,to:`On the MIRROR's top edge · its own USB-C cable → Mac mini`,src:`Yours`,stat:'later',box:[300,568,586,768],g:'opal'},
+{k:'usbc',n:`USB-C data cables`,p:`Opal's own cable + one data cable for the ReSpeaker`,q:`2`,role:`Connect both devices to the Mac. Must carry data, not just charge.`,to:`Opal → Mac mini · ReSpeaker → Mac mini`,src:`Yours`,stat:'later',box:null,g:null}
+];
+const STAT={have:`In hand`,coming:`On its way · Edge Electronics`,yours:`Yours · not in photo`,need:`Have one?`,buy:`To buy · mounting`,later:`Phase 2`};
+const BOX={};BOM.forEach(b=>{if(b.box)BOX[b.k]=b.box;});
+const R=`rear`,C=`center`;
+const S=[
+{id:'parts',ph:0,t:`Lay out every part`,cam:{t:[24,2,-4],az:-20,el:58,d:270},hi:['alt','osd','w1','w2','mw'],parts:[],inv:true,photo:{img:'parts',box:[30,560,1330,1620]},
+ do:[`Open <b>Parts</b> at the top for the full register: every part's number, job, connections and status.`,`Clear a patch of floor beside the MIRROR, on the side away from its power board. Lay the <b>cardboard</b> down there. That's your bench.`,`Put the ALT-1920, the OSD board and the two WAGOs on the cardboard, and the Mean Well on the floor next to it.`,`Tick each part below as you find it. Read the part number on every bag.`],
+ note:`The ReSpeaker and Opal sit this one out. Getting a picture on the glass comes first.`},
+{id:'tools',ph:0,t:`Gather your tools`,cam:{t:'card',az:20,el:58,d:70},parts:['meter','tw','pick','tape','card','phone'],
+ do:[`<b>A multimeter</b> is the one tool you can't skip (about $15–25 at a hardware store). You'll use it once, to check which power wire is +.`,`<b>Tweezers or small pliers</b> for the tiny jumper caps.`,`<b>A toothpick</b> for the DIP switches.`,`<b>Painter's tape and a marker</b> for labelling wires.`,`<b>A helper</b> for about two minutes near the end, to stand the MIRROR up.`,`<b>Mounting supplies</b> for step 22 come later: board supports, mounting tape, zip-tie mounts, rubbing alcohol. They're listed under <b>Parts</b>.`],
+ no:`No metal screwdriver near the boards.`},
+{id:'safe',ph:0,t:`Make the MIRROR safe`,cam:{t:[0,4,6],az:0,el:66,d:285},stop:['danger'],labels:[['danger',`Red zone · never touch`,'stop',-170,-40],['ledOut',`High-voltage LED outputs`,'stop',30,-40],['ffc',`Panel ribbons`,'stop',-160,-20]],photo:{img:R,box:[675,1425,1080,1965]},
+ do:[`Unplug the MIRROR's cord from the wall <b>and</b> from the MIRROR. Keep the cord: it will power the Mean Well.`,`Leave the MIRROR face-down on the blanket with the back cover off, exactly as in your photos.`,`Learn the red zone: the <b>MEGMEET board</b> and the black <b>inlet tray</b> beside it, with the blue spade connectors. Your hands stay out of it for the whole build.`,`Touch the bare black frame with your hand. Do this every time you come back, to drain static.`],
+ ok:`No cord in the MIRROR, it lies flat and steady, and you can point to the red zone without touching it.`,
+ no:`Don't touch, unplug or probe anything in the red zone. Nothing in this build connects to it.`},
+{id:'orient',ph:1,t:`Turn the ALT-1920 to face you`,cam:{t:'alt',az:0,el:58,d:34},hi:['alt'],labels:[['P3',`HDMI`,'act',-20,40],['J3',`J3 · long socket`,'info',-150,-30],['CNB1',`White sockets on the right`,'info',30,-30]],parts:['alt','card'],
+ do:[`Touch the MIRROR's frame, then take the ALT-1920 out of its bag, holding it by the edges.`,`Lay it on the cardboard, components up.`,`Turn it so the <b>HDMI, DisplayPort and blue VGA ports face you</b> and the long narrow socket <b>J3</b> is on your left. Every view in this guide uses that orientation.`],
+ ok:`Ports on the edge nearest you, white connectors down the right edge.`},
+{id:'dip',ph:1,t:`Both DIP switch banks to OFF`,cam:{t:'SW',az:0,el:72,d:13},hi:['SW'],detail:'dip',labels:[['SW',`SW1 + SW2`,'act',20,-40]],parts:['pick'],
+ do:[`Find the two rows of tiny switches near the top-left: <b>SW1</b> (8) and <b>SW2</b> (4). <b>ON</b> is printed on the red body, and on the board beside it.`,`With the toothpick, push every switch to the side <b>away from ON</b>.`,`Count: 8 off on SW1, 4 off on SW2.`],
+ ok:`All 12 switches sit on the side opposite "ON".`,
+ note:`Digital View's drawing for your panel shows every switch OFF. If the picture is ever scrambled later, SW2 switch 2 is the one we'd change, together, with the power off.`},
+{id:'ja',ph:1,t:`Panel voltage: JA3 and JA6`,cam:{t:'JAc',az:0,el:84,d:8.5},hi:['JA'],detail:'jumpA',fig:'ja',labels:[['JA',`JA3 + JA6`,'act',24,-40]],parts:['tw'],
+ do:[`Hold the board like the photo: ports toward you, <b>TOP SIDE</b> printing at the top right. Both jumpers you need have <b>red</b> caps.`,`<b>JA3</b> is the 8-pin block just right of the big grey square coil. Its table is printed higher up, by the LED1 plug: <b>1-2 18V · 3-4 12V · 5-6 5V · 7-8 3.3V</b>. Row 1-2 is the top row.`,`JA3's red cap sits on the <b>bottom row (3.3V)</b>. Pull it straight up with tweezers and press it onto the <b>second row from the top (12V)</b>.`,`<b>JA6</b> is the 8-pin block up-left of the coil, by C2. Its two red caps stand upright on the <b>top two rows</b> (pins 1–3 and 2–4).`,`Pull both JA6 caps and push each one back on <b>one row lower</b>, so they cover the <b>middle two rows</b> (pins 3–5 and 4–6). The top and bottom rows end up bare.`],
+ ok:`JA3: one cap, second row from the top. JA6: two upright caps on the middle two rows, with bare pins above and below them.`,
+ no:`Power up with only one of the two moved. JA3 picks the voltage and JA6 picks where it comes from, so they only work as a pair. Wrong settings can damage the panel. If your board doesn't match the photo, stop and send me a photo.`,
+ note:`Why these two: from the factory they're set for a 3.3V panel. Your panel runs on 12V and your supply is 24V, and Digital View's voltage table says that combination is JA3 on 12V plus JA6 on 3–5 & 4–6.`},
+{id:'jb',ph:1,t:`Backlight jumpers: JB1, JB2, JB3, JB5`,cam:{t:'JBc',az:0,el:84,d:7},hi:['JB'],detail:'jumpB',fig:'jb',labels:[['JB',`JB1 · JB2 · JB3 · JB5`,'act',24,-40]],parts:['tw'],
+ do:[`The four small blocks just right of JA3, with <b>blue</b> caps. Pin 1 is the top pin when the ports face you.`,`<b>JB1</b>: cap on the top two pins (1–2).`,`<b>JB2</b>: cap on the bottom two pins (2–3).`,`<b>JB3</b>: cap on the top two pins (1–2).`,`<b>JB5</b> (two columns of three): cap lying across the <b>bottom row</b> (5–6). That selects PWM dimming.`,`By CNC1 on the right edge: <b>JB7</b> stays empty. Leave <b>JP6</b> exactly as it came. If it has a cap, keep it, because that's what lets the board switch on by itself.`],
+ ok:`In your photo all four blue caps already sit like this from the factory, so this step is just a check. Nothing to move.`,
+ note:`Leave JA1, JP1 and JP2–JP5 exactly as they came. They aren't part of your panel's setup.`},
+{id:'photo1',ph:1,t:`Photo check: jumpers and switches`,cam:{t:'alt',az:0,el:82,d:24},hi:['SW','JA','JB'],parts:['phone'],
+ do:[`One photo straight down at JA3, JA6 and JB1–JB5, close enough to read the printing.`,`One photo of SW1 and SW2.`],
+ check:`Send both to me in our chat. I'll compare them with Digital View's drawing for your board and panel before you go on.`},
+{id:'osd',ph:1,t:`Connect the OSD button board`,cam:{t:'osdMid',az:12,el:55,d:30},hi:['osd','osdCable','CNC1'],labels:[['CNC1',`CNC1`,'act',-80,40],['osd',`OSD board`,'info',30,-40]],parts:['osd','osdc'],
+ do:[`Take out the OSD board and its cable. The board has 8 buttons with their names printed beside them; MENU is the one you'll use.`,`Push the end that fits into the <b>socket on the OSD board</b>. Hold the plastic plug, not the wires, until it clicks.`,`Push the other end into <b>CNC1</b>: the narrow white socket on the ALT's right edge, second from the bottom. The ridge on the plug lines up with the slot.`],
+ ok:`Both plugs fully down with no gap, and no tension in the cable.`,
+ no:`Not CNA1 or CNB2. CNC1 is the one just above the PP2 power socket.`},
+{id:'pp2',ph:1,t:`Power-in cable into PP2`,cam:{t:'PP2',az:-10,el:55,d:24},hi:['PP2','pwrCable'],labels:[['PP2',`PP2`,'act',30,-36]],parts:['pwr','tape'],
+ do:[`Take out <b>426013600-3</b>: a small two-pin plug (Molex Micro-Fit, with a latch on top) and one red and one black wire.`,`Push it into <b>PP2</b>, the black two-pin socket in the ALT's bottom-right corner, latch side up, until it clicks.`,`Tape-label the loose ends <b>ALT +</b> (red) and <b>ALT −</b> (black).`],
+ ok:`PP2 clicked, two labelled loose wires.`,
+ no:`If the wires aren't red and black, stop and send me a photo of the plug.`},
+{id:'cnb1',ph:1,t:`Backlight cable into CNB1`,cam:{t:'CNB1',az:18,el:55,d:32},hi:['CNB1','blCable'],labels:[['CNB1',`CNB1`,'act',-90,-36],['blPlug',`Panel plug · later`,'info',24,-30]],parts:['bl','tape'],
+ do:[`Take out <b>426068900-3</b>. It has <b>three ends</b>: a small white plug, a wider plug for the panel, and a red and a black power wire.`,`Push the small plug into <b>CNB1</b>, the middle socket on the ALT's right edge.`,`Tape-label the power wires <b>BL +</b> (red) and <b>BL −</b> (black).`,`Leave the wide panel plug resting on the cardboard.`],
+ ok:`CNB1 connected, panel plug and two labelled wires free.`,
+ no:`If your cable doesn't have three ends like this, stop and send me a photo.`},
+{id:'chain',ph:2,t:`Join the power supply chain`,cam:{t:'adapter',az:30,el:42,d:52},hi:['mw','adapter','pigtail'],labels:[['mw',`Not in the wall`,'stop',20,-40]],parts:['mw','ad','pig'],
+ do:[`Keep the Mean Well's AC cord <b>out of the wall</b>.`,`Push the round four-pin plug on the Mean Well's DC cord into the <b>R7BF adapter</b>. It only fits one way and locks.`,`Push the adapter's barrel into the <b>female barrel pigtail</b>.`],
+ ok:`Mean Well → adapter → pigtail, with the pigtail's red and black ends loose.`,
+ no:`Keep the two bare wire ends apart from each other and from anything metal.`},
+{id:'meter',ph:2,t:`Check which wire is + with the meter`,cam:{t:'meter',az:20,el:48,d:42},hi:['meter','pigLeads'],labels:[['meter',`24.0 V`,'act',30,-40],['mw',`Plugged in for this check only`,'info',20,-40]],parts:['meter','pig','ac'],
+ do:[`Spread the pigtail's two wires apart so the bare ends can't touch.`,`Set the meter to <b>DC volts</b> (V with a straight line; 200 V range or Auto).`,`Plug the MIRROR's AC cord into the Mean Well, then into the wall. Its light comes on.`,`<b>Red probe</b> on the pigtail's <b>red</b> wire end, <b>black probe</b> on the <b>black</b> end.`,`Read it: <b>about 24.0</b> means red is +. <b>−24.0</b> means the colours are swapped; tell me if you see that.`,`Unplug the Mean Well from the wall and wait a minute.`,`Tape-label the pigtail wires <b>PSU +</b> and <b>PSU −</b>.`],
+ ok:`About +24 V with red on red, and the supply is unplugged again.`,
+ no:`Don't let the probe tips touch each other, or both wires at once.`},
+{id:'ends',ph:2,t:`Check the six wire ends`,cam:{t:'card',az:10,el:55,d:48},hi:['pigLeads','pwrCable','blCable'],parts:['pwr','bl','pig'],
+ do:[`Look at the six loose ends: PSU ±, ALT ±, BL ±.`,`Each needs about <b>11 mm of bare copper</b>. The WAGO has a strip-length mark on its side to compare against.`,`If strands are frayed, twist them gently between your fingers into one neat bundle.`],
+ ok:`Six neat ends, each about 11 mm.`,
+ note:`If an end is too short or still covered, tell me before cutting anything.`},
+{id:'w1',ph:2,t:`WAGO 1: the +24 V junction`,cam:{t:'w1',az:8,el:52,d:26},hi:['w1'],labels:[['w1',`+24 V · only + wires`,'act',30,-44]],parts:['wago','tape'],
+ do:[`Lift all three levers on one WAGO so they stand straight up.`,`Push <b>PSU +</b> into the first hole until it stops (no copper showing), then snap its lever down.`,`Same for <b>ALT +</b> in the second hole.`,`Same for <b>BL +</b> in the third hole.`,`Tug each wire gently. None should move.`,`Tape-label this WAGO <b>+24 V</b>.`],
+ ok:`Three + wires, all levers down, no copper showing.`,
+ no:`Never put a + wire and a − wire in the same WAGO. That's a short circuit.`},
+{id:'w2',ph:2,t:`WAGO 2: the ground junction`,cam:{t:'w2',az:8,el:52,d:26},hi:['w2'],labels:[['w2',`GND · only − wires`,'act',30,-44]],parts:['wago','tape'],
+ do:[`Lift all three levers on the second WAGO.`,`Insert <b>PSU −</b>, <b>ALT −</b> and <b>BL −</b>, one per hole, all the way in, snapping each lever down.`,`Tug-test each wire.`,`Tape-label it <b>GND</b>.`],
+ ok:`Three − wires, levers down, no copper. The two WAGOs don't touch each other.`},
+{id:'photo2',ph:2,t:`Photo check: the splitter`,cam:{t:'card',az:0,el:75,d:52},hi:['w1','w2'],parts:['phone'],
+ do:[`Lay both WAGOs label-up on the cardboard.`,`Take one photo showing both WAGOs, their labels and where every wire goes.`],
+ check:`Send it to me. I'll check every wire is in the right WAGO before anything touches the MIRROR.`},
+{id:'findLv',ph:3,t:`Find the panel's video input`,cam:{t:'tconIn',az:-14,el:62,d:34},hi:['tconIn','oldLvPlug'],stop:['ffc'],labels:[['tconIn',`Video input (T-Con)`,'act',30,-40],['ffc',`Pink ribbons · leave alone`,'stop',-200,30]],photo:{img:C,box:[585,620,770,770]},parts:['phone'],
+ do:[`Touch the metal frame first.`,`Left of the big center shield, find the <b>narrow green board</b>. A plug with <b>blue-and-white twisted wires</b> enters it from the right, with small metal latch tabs at its top and bottom ends.`,`That's the panel's video input. Take a close photo before touching it.`],
+ ok:`You can put a finger next to the twisted-wire plug without touching the pink ribbons.`,
+ no:`The pink ribbons to its left are bonded to the glass. Don't touch them.`},
+{id:'unLv',ph:3,t:`Unplug the old video cable`,cam:{t:[-10.4,5,-24],az:-14,el:62,d:40},hi:['oldLvPlug'],stop:['ffc'],labels:[['oldLvPlug',`Press both tabs, pull right`,'act',40,30]],photo:{img:C,box:[585,620,770,770]},
+ do:[`Press the small metal latch tabs at <b>both ends</b> of the plug and hold them in.`,`Holding the <b>plug body</b>, not the wires, pull it straight out to the right, level with the board. Tiny up-and-down wiggles help.`,`Lay the old cable aside and tape it down. Leave its other end where it is.`],
+ ok:`The green board's socket is empty and undamaged.`,
+ no:`Don't pull by the wires or at an angle. If it won't move after a firm, level pull, stop and send me a photo.`},
+{id:'findBl',ph:3,t:`Find the backlight input`,cam:{t:'ledIn',az:0,el:60,d:36},hi:['ledIn','oldBlPlug'],stop:['ledOut'],labels:[['ledIn',`Backlight input`,'act',36,30],['ledOut',`LED outputs · leave alone`,'stop',30,-44],['ledDriver',`LED driver · high voltage`,'info',-210,-10]],photo:{img:C,box:[1055,1050,1235,1105]},parts:['bl','phone'],
+ do:[`The big center shield marked <b>HIGH VOLTAGE</b> is the LED driver. It powers the backlight.`,`On its <b>bottom edge</b> is a wide white plug with a flat tan foil cable running down. That's the backlight input.`,`Hold your new cable's wide panel plug next to it. They should match in shape and pin count.`],
+ check:`Send me a photo of the new plug held beside that socket before unplugging anything.`,
+ no:`The two white plugs on the shield's <b>top</b> edge (red and white wires) are the LED outputs. Never touch those.`},
+{id:'unBl',ph:3,t:`Unplug the old backlight cable`,cam:{t:'ledIn',az:0,el:56,d:30},hi:['oldBlPlug'],stop:['ledOut'],labels:[['oldBlPlug',`Pull straight down`,'act',36,30]],photo:{img:C,box:[1055,1050,1235,1105]},
+ do:[`Look for a latch on the plug and press it if there is one.`,`Holding the plug body, pull it straight out, down toward the bottom of the MIRROR.`,`Tape the old tan cable aside. It will never be powered again.`],
+ ok:`The backlight input on the shield's bottom edge is empty.`},
+{id:'place',ph:4,t:`Mount the boards on the MIRROR`,cam:{t:[2,5,-6],az:8,el:60,d:125},hi:['posts','alt'],labels:[['alt',`Below the shield, above the middle brace`,'act',40,-40]],photo:{img:R,box:[595,985,905,1195]},parts:['sup','vhb','ipa','alt','osd'],
+ do:[`Pick the spot: the silver panel <b>below the center shield and above the middle black brace</b>, where the tan cable used to loop. Wipe it with rubbing alcohol and let it dry for a minute.`,`On the cardboard, snap one <b>board support</b> up into each corner hole of the ALT-1920 from underneath until it clicks. Leave the backing papers on.`,`Lift the ALT by its edges, cables still attached. Turn it so <b>J3</b> faces the video input on your left. Peel the four papers and press it straight down. Push on the board's corners right above each support, 30 seconds each. Never press on the chips.`,`Do the same with the <b>OSD board</b>, near the MIRROR's side edge so you can reach behind it later for the buttons.`,`Stick each <b>WAGO</b> down with a square of mounting tape, label up.`,`The cardboard is done. Recycle it.`],
+ ok:`Both boards stand on their supports and don't wobble, nothing touches the metal, and no cable is pulling.`,
+ no:`Drill, screw or stick anything onto the power board, the red zone or the center shield. Metal shavings inside a display are worse than any tape.`,
+ note:`The adhesive holds right away and gets stronger over the next day. If you can, leave it lying flat overnight before you stand it up. The supports unclip if you ever need the board out: squeeze the barb and lift.`},
+{id:'lvAlt',ph:4,t:`LVDS cable into J3`,note:`This is the cable coming from Edge Electronics. Mark it as arrived in Parts when it lands.`,cam:{t:'J3',az:-20,el:55,d:28},hi:['lvdsCable','J3'],labels:[['J3',`J3`,'act',-70,-36]],parts:['lvds'],
+ do:[`Take out the LVDS cable and check its label: <b>427493700-3</b> (460 mm) or the approved <b>427493710-3</b> (1000 mm).`,`Line one plug up with <b>J3</b> so the cable leaves the board edge rather than crossing the board.`,`Push straight in, with even pressure on both ends of the plug, until the lock clicks.`],
+ ok:`An even gap along the whole socket, and both lock tabs engaged.`,
+ no:`If it won't go in with light pressure, flip it over. Never push harder: the pins are 0.5 mm apart.`},
+{id:'lvTcon',ph:4,t:`LVDS cable into the video input`,cam:{t:'lvMid',az:-10,el:60,d:52},hi:['lvdsCable','tconIn'],stop:['ffc'],labels:[['tconIn',`Video input`,'act',30,-40]],photo:{img:C,box:[585,620,770,770]},
+ do:[`Bring the free end to the empty video input on the narrow green board.`,`Line it up the way the old plug sat (use your photo), and push straight in, level, until both tabs click.`,`Let the cable curve gently. With the 1000 mm version, make a loose loop of the extra and tape it flat. Never fold it sharply.`],
+ ok:`Both ends clicked in, and the cable isn't pulling on either board.`},
+{id:'blPanel',ph:4,t:`Backlight cable into the LED driver`,cam:{t:'ledIn',az:6,el:58,d:36},hi:['blCable','ledIn'],stop:['ledOut'],labels:[['ledIn',`Backlight input`,'act',36,30]],photo:{img:C,box:[1055,1050,1235,1105]},
+ do:[`Take the wide panel plug on the backlight cable.`,`Push it into the backlight input on the shield's bottom edge until it latches.`],
+ ok:`Latched, with the cable running loosely back to the ALT.`},
+{id:'arrange',ph:4,t:`Secure the cables`,cam:{t:[2,5,-4],az:24,el:56,d:120},hi:['osd','w1','w2','mw','lvdsCable'],parts:['ctm','mw'],
+ do:[`Stick a zip-tie mount on the panel about 5 cm from <b>J3</b>. Loop a zip tie around the video ribbon, snug but not tight. Now the cable's weight hangs on the mount, not the socket.`,`Do the same near <b>CNB1</b>, and for the power wires near the WAGOs.`,`Leave a small slack loop at every plug. Nothing should be stretched.`,`The <b>Mean Well stays outside</b> the MIRROR, on the floor beside it, and its cord stays <b>unplugged</b>. Tie its DC cord to a mount where it comes in, so a tug on the cord pulls the mount, not the WAGOs.`],
+ ok:`Every cable is held close to its plug with a little slack. The only things inside the MIRROR are low-voltage boards and wires.`},
+{id:'preflight',ph:4,t:`Preflight check`,cam:{t:[0,4,-6],az:0,el:72,d:150},hi:['J3','CNB1','CNC1','PP2','tconIn','ledIn','w1','w2'],stop:['danger'],pre:true,parts:['phone'],
+ do:[`The MIRROR's own cord is out of the MIRROR and the wall.`,`Nothing in the red zone has been touched.`,`You got my OK on the jumper photo and the splitter photo.`,`OSD in <b>CNC1</b>, power in <b>PP2</b>, backlight in <b>CNB1</b>.`,`+24 V WAGO holds only + wires; GND holds only − wires.`,`No bare copper anywhere outside a WAGO.`,`LVDS clicked in at <b>J3</b> and at the <b>video input</b>.`,`Backlight plug latched at the LED driver.`,`ALT and OSD board firmly on their supports, nothing touching metal.`,`Mean Well still <b>unplugged</b>.`],
+ check:`Send me one wide photo of the whole open back. It's the last check before power.`},
+{id:'mac',ph:5,t:`Connect the Mac`,cam:{t:[24,3,14],az:30,el:46,d:150},hi:['mac','hdmi','P3'],labels:[['P3',`P3 · HDMI`,'act',-110,30]],parts:['hdmi','mac'],
+ do:[`HDMI cable into <b>P3</b>, the middle of the three ports on the ALT's near edge. Not DisplayPort (left) or the blue VGA (right).`,`Other end into the Mac mini.`,`Turn the Mac on and log in.`],
+ ok:`The Mac is on and connected to P3.`},
+{id:'power',ph:5,t:`Power on`,cam:{t:'alt',az:14,el:50,d:60},hi:['osdBtn','LED1','LEDP'],labels:[['LEDP',`LED5A1 · power`,'info',30,40],['LED1',`LED1 · green = working`,'act',-200,-40],['osdBtn',`MENU (only if needed)`,'info',30,-40]],parts:['ac','osd'],
+ do:[`Plug the Mean Well into the wall. Its light comes on, and the small power LED (<b>LED5A1</b>, near PP2) on the ALT lights up.`,`Count to ten. Any smell, smoke, clicking or heat: pull the wall plug.`,`The controller switches itself on, because its factory setting is <b>Default Power: On</b>. If <b>LED1</b> stays dark after a few seconds, press <b>MENU</b> once.`,`Watch <b>LED1</b> (top right of the board). <b>Green</b> means it sees the Mac and the backlight is on. <b>Red</b> means no signal.`,`Face-down, you'll see light glowing around the MIRROR's edges on the blanket.`],
+ ok:`LED1 green and light around the edges.`,
+ no:`If LED1 stays red or nothing lights, open "Something wrong?" before changing anything.`},
+{id:'stand',ph:5,t:`Stand it up and look`,cam:{t:'screenC',az:180,el:6,d:330},parts:[],
+ do:[`Switch off: <b>hold MENU for 3–4 seconds</b>, then unplug the Mean Well from the wall.`,`Give each board and WAGO a gentle wiggle. Nothing should move, and no cable should dangle.`,`With your helper, stand the MIRROR up against a wall, glass facing out, with a gap behind it for the cables.`,`Plug the Mean Well back in. It switches on by itself; if not, press <b>MENU</b>.`],
+ ok:`The Mac desktop glows through the glass, sideways for now. That's expected.`},
+{id:'osdMenu',ph:5,t:`PWM dimming at 200 Hz`,cam:{t:'screenC',az:180,el:4,d:250},parts:['osd'],
+ do:[`Press <b>MENU</b>. The menu appears on the glass (it only works while the Mac sends a picture).`,`Use <b>SEL UP / SEL DN</b> to move to <b>Picture Quality</b>, then open it with <b>+</b>.`,`Move to <b>Control</b>. It reads <b>D/A</b> or <b>PWM</b>; use <b>+ / −</b> until it reads <b>PWM</b>.`,`Move to <b>Frequency (Hz)</b>. It steps by 20; set <b>200</b>.`,`Optional: <b>Other Settings → OSD Orientation</b> to 90 or 270 so the menu reads upright.`,`Press <b>MENU</b> until the menu closes. Closing saves.`],
+ ok:`Reopen it: Control reads PWM, Frequency reads 200.`,
+ note:`Both values come from Digital View's connection drawing for your panel.`},
+{id:'rotate',ph:5,t:`Rotate the Mac's picture`,cam:{t:'screenC',az:180,el:4,d:270},parts:['mac'],
+ do:[`On the Mac: <b>System Settings → Displays</b>.`,`Select the MIRROR display.`,`<b>Rotation: 90°</b>. If it comes out upside down, choose <b>270°</b>.`,`Click <b>Confirm</b> when asked.`],
+ ok:`The desktop stands upright and fills the tall glass.`},
+{id:'test',ph:5,t:`30-minute run test`,cam:{t:'screenC',az:200,el:8,d:320},
+ do:[`Put a bright, mostly white page full-screen on the MIRROR.`,`Leave it running for <b>30 minutes</b>, checking every 10.`,`The Mean Well brick can be warm, but never too hot to hold. Nothing should smell, flicker or switch off.`,`If it switches off on its own, lower <b>Picture Quality → Brightness</b> to 80 and tell me.`],
+ ok:`Half an hour, steady picture, nothing hot. The display hardware is done.`,
+ note:`Phase 2 continues below: the Opal and the ReSpeaker, connected and tested on the Mac.`},
+{id:'p2parts',ph:6,t:`Gather the Phase 2 parts`,cam:{t:'screenC',az:212,el:12,d:345},hi:['opal','resp'],labels:[['opal',`Opal C1`,'act',30,-40],['resp',`ReSpeaker`,'act',-130,-40]],parts:['opal','resp','usbc'],photo:{img:'parts',box:[290,560,600,995]},
+ do:[`Finish the 30-minute run test first. This phase has no power wiring; everything here is USB.`,`Find the <b>Opal C1</b> and its own USB-C cable, and the <b>ReSpeaker XVF3800</b> in its case.`,`Find a second <b>USB-C data cable</b> for the ReSpeaker. Charge-only cables won't work; one that syncs a phone is fine.`,`Check the Mac mini has two free USB-C ports, or one USB-C and one USB-A with a USB-A to USB-C cable.`],
+ ok:`Both devices and two data cables are ready, and the MIRROR is standing and working.`,
+ note:`This phase gives the Mac ears and eyes. The software (wake word, speech, hand tracking, the mirror interface) comes after, in our chat.`},
+{id:'opalPlace',ph:6,t:`Set the Opal on top of the MIRROR`,cam:{t:'opal',az:205,el:22,d:95},hi:['opal'],labels:[['opal',`Lens facing into the room`,'act',30,-40]],parts:['opal','card','tape'],
+ do:[`Set the Opal on the <b>top edge</b> of the MIRROR, centred, lens facing into the room.`,`The MIRROR leans back slightly, so the camera tilts up. Slip a folded piece of card under its back edge until the lens points level, or a little down toward where you'll stand.`,`Tape it down lightly with painter's tape so it can't slide off the back.`],
+ ok:`Centred, lens level, and steady when you tap the MIRROR.`,
+ no:`Don't let it hang over the back edge, and keep it off the glass's front lip, where it would shade the screen.`,
+ note:`This is a test position. Once gestures feel right, a tiny camera behind the original camera opening can replace it.`},
+{id:'opalUsb',ph:6,t:`Connect the Opal to the Mac`,cam:{t:[18,80,76],az:226,el:14,d:280},hi:['opalUsb','mac'],labels:[['mac',`Mac mini · USB-C`,'act',30,-40],['opal',`Cable out the back`,'info',-170,50]],parts:['opal','mac'],
+ do:[`Plug the Opal's own USB-C cable into the back of the camera.`,`Run the cable down the <b>back</b> of the MIRROR and around its side, never across the glass. Tape it at the top and halfway down.`,`Plug the other end <b>directly into the Mac mini</b>, into a USB-C port, not through a hub.`],
+ ok:`The cable runs down the back with a little slack at the camera.`,
+ note:`The Opal needs a USB 3 data connection for its full picture. If you need more length, use a USB 3 rated extension, not a charging cable.`},
+{id:'opalTest',ph:6,t:`Test the camera`,cam:{t:'screenC',az:180,el:6,d:290},hi:['opal'],parts:['opal'],
+ do:[`On the Mac, open <b>Photo Booth</b>, or QuickTime Player → File → New Movie Recording.`,`Choose <b>Opal C1</b> as the camera: the Camera menu in Photo Booth, or the small arrow next to the record button in QuickTime. Allow camera access if macOS asks.`,`Stand where you'd normally stand, about 1 to 2 m back, and raise one hand to chest height.`,`Check that your head, shoulders and both raised hands fit in the frame. If they don't, adjust the card wedge.`],
+ ok:`You see yourself from the chest up with your hands in frame, live on the MIRROR.`},
+{id:'respPlace',ph:6,t:`Place the ReSpeaker`,cam:{t:'resp',az:215,el:30,d:80},hi:['resp'],labels:[['resp',`Chest height, open on all sides`,'act',30,-40]],parts:['resp'],
+ do:[`Put the ReSpeaker on a shelf or small table <b>beside</b> the MIRROR, about chest height, LEDs facing up.`,`Keep it in the open, not behind the MIRROR: the metal back would block your voice.`,`Keep it within a step or two of where you'll stand.`],
+ ok:`Open on all sides, roughly chest height, close to where you stand.`,
+ note:`It hears in every direction, up to about 5 m. A permanent hidden spot comes later.`},
+{id:'respUsb',ph:6,t:`Connect the ReSpeaker`,cam:{t:'resp',az:235,el:26,d:120},hi:['respUsb','mac'],labels:[['mac',`Mac mini · second port`,'act',30,-40]],parts:['resp','usbc'],
+ do:[`Plug the <b>USB-C data cable</b> into the ReSpeaker.`,`Plug the other end into the Mac mini.`,`Its LED ring lights up as it powers on.`],
+ ok:`LEDs lit, cable not stretched.`,
+ no:`A charge-only cable will light the LEDs but carry no sound. If the Mac doesn't see it in the next step, try another cable first.`},
+{id:'respTest',ph:6,t:`Test the microphone`,cam:{t:'screenC',az:190,el:6,d:290},hi:['resp'],parts:['resp'],
+ do:[`On the Mac: <b>System Settings → Sound → Input</b>.`,`Select the ReSpeaker. It appears as <b>reSpeaker</b> or <b>XVF3800</b>.`,`Stand where you'd normally stand and talk at a normal volume. The <b>Input level</b> bar should move.`,`For a real test, record a short memo in <b>Voice Memos</b> from across the room and play it back.`],
+ ok:`Your voice, recorded from across the room, plays back clearly.`},
+{id:'p2done',ph:6,t:`Eyes and ears connected`,cam:{t:'screenC',az:205,el:10,d:345},hi:['opal','resp'],
+ do:[`Leave both plugged in. The Mac now has eyes (the Opal) and ears (the ReSpeaker).`,`Send me a photo of the setup, and we'll start the software: the "Hey OS" wake word, speech to text, hand tracking, and the mirror interface.`],
+ note:`Later in the build: hide the camera behind the original camera opening, mount the ReSpeaker out of sight, and work out power for the original speakers.`}
+];
+const N={};S.forEach((s,i)=>N[s.id]=i);
+const HELP=[[`Nothing lights on the ALT at all`,`Unplug the wall. Check the Mean Well's own light, that the pigtail is fully on the adapter, that PP2 is clicked in, and that every wire is fully in its WAGO with the lever down. Then send me a photo.`],[`The ALT's power LED is on, but MENU does nothing`,`Check both ends of the OSD cable, especially CNC1. Press MENU firmly once, without holding it. JP6 should still have the cap it came with.`],[`LED1 is red`,`No picture is reaching the ALT. Check the cable is in P3 (HDMI), the Mac is awake, and try another HDMI cable. Pull the wall plug before swapping the HDMI cable.`],[`LED1 is green but the glass stays dark`,`The backlight has no power or no control signal. Unplug the wall, then check the plug at the LED driver, CNB1, and the BL+ and BL− wires in the WAGOs. Send me a photo before changing any jumper.`],[`Picture scrambled, doubled, striped or wrong colours`,`Unplug the wall and check both LVDS ends are clicked in. If they are, send me a photo of the screen. The usual fix is SW2 switch 2, changed together with the power off.`],[`The picture flickers`,`Picture Quality: Control should be PWM and Frequency 200.`],[`It switches off after a while`,`The supply may be at its limit. Lower Brightness to 80 and tell me. Don't add anything else to the Mean Well.`],[`Settings look wrong or the menu is in a strange state`,`Factory reset: unplug the wall, then hold SEL DN while plugging it back in (or while pressing MENU to power on). Then set Control = PWM and Frequency = 200 again.`],[`Smell, smoke, clicking or a hot part`,`Pull the wall plug right away. Don't touch the boards for 5 minutes, then send me photos.`]];
+const PHOTOS={parts:{src:'photo-parts.jpg',w:1512,h:2016,t:`Your parts, laid out`},rear:{src:'photo-rear.jpg',w:1512,h:2016,t:`Open back · full view`},center:{src:'photo-center.jpg',w:2016,h:1512,t:`Center of the panel · close-up`}};
+
+/* =========================================================
+   2D DETAIL DRAWINGS (jumpers, DIP)
+   ========================================================= */
+function FIG(k){
+ const R=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" class="${c}"/>`;
+ const tag=(x,y,t,o={})=>{const w=o.w||t.length*6.6+16;return `<g transform="translate(${x},${y})"><rect width="${w}" height="${o.h||22}" rx="11" class="ftag${o.hot?' hot':''}"/><text x="${w/2}" y="15" text-anchor="middle">${t}</text></g>`;};
+ const tag2=(x,y,w,a,b)=>`<g transform="translate(${x},${y})"><rect width="${w}" height="40" rx="10" class="ftag hot"/><text x="10" y="16" class="b">${a}</text><text x="10" y="32">${b}</text></g>`;
+ const num=(x,y,t,a)=>`<text x="${x}" y="${y}" text-anchor="${a}" class="fnum">${t}</text>`;
+ let o='';
+ if(k==='ja'){
+  o+=`<rect x="383" y="322" width="160" height="92" class="fdim"/>`+tag(424,416,'JB · next step',{w:96});
+  [64,91].forEach((x,c)=>{o+=R(x-12,145,24,54,'fghost')+R(x-12,172,24,54,'ftgt');[158,184,212,240].forEach((y,r)=>o+=num(c?x+16:x-16,y+4,r*2+c+1,c?'start':'end'));});
+  o+=`<path d="M36,150 L36,214" class="farr" marker-end="url(#ah)"/>`;
+  o+=tag2(6,262,218,'JA6 · both caps down one row','to pins 3–5 and 4–6');
+  o+=R(250,47,82,20,'ftgt')+tag(150,46,'3-4 = 12V',{w:80,hot:1});
+  o+=R(321,362,54,24,'fghost')+R(321,306,54,24,'ftgt');
+  ['18V','12V','5V','3.3V'].forEach((t,r)=>o+=tag(276,[291,318,346,374][r]-10,t,{w:38,h:20,hot:r===1}));
+  o+=`<path d="M384,372 C404,362 404,330 384,322" class="farr" marker-end="url(#ah)"/>`;
+  o+=tag2(232,402,190,'JA3 · cap up two rows','from 3.3V (bottom) to 12V');
+ }else{
+  o+=`<rect x="0" y="0" width="380" height="450" class="fdim"/>`;
+  o+=R(387,327,24,52,'ftgt')+R(418,354,24,52,'ftgt')+R(449,327,24,52,'ftgt')+R(486,382,54,24,'ftgt');
+  [['JB1',399],['JB2',430],['JB3',461],['JB5',513]].forEach(([t,x],i)=>o+=tag(x-19,i%2?296:272,t,{w:38,h:20}));
+  o+=tag2(330,412,226,'Already set from the factory','JB1 top · JB2 bottom · JB3 top · JB5 bottom row');
+ }
+ return `<svg viewBox="0 0 560 450" class="bfig" role="img" aria-label="Zach's controller board with jumper positions marked"><defs><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ff6a2b"/></marker></defs><image href="board-jumpers.jpg" x="0" y="0" width="560" height="450"/>${o}</svg>`;
+}
+function JUMP(mode){
+ const pin=(x,y,one)=>one?`<rect x="${x-9}" y="${y-9}" width="18" height="18" class="pinc"/>`:`<circle cx="${x}" cy="${y}" r="9" class="pinc"/>`;
+ const cap=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" class="cap"/>`;
+ const T=(x,y,t,s=20,w=500,a='middle')=>`<text x="${x}" y="${y}" font-size="${s}" font-weight="${w}" text-anchor="${a}">${t}</text>`;
+ let a='',b='';const ax=120,ay=70;
+ ['18V','12V','5V','3.3V'].forEach((t,r)=>{a+=T(ax-26,ay+r*50+7,t,17,500,'end')+pin(ax,ay+r*50,r===0)+pin(ax+44,ay+r*50,false);});
+ a+=cap(ax-20,ay+50-18,84,36)+T(ax+22,ay-34,'JA3',20,600)+T(ax+22,ay+214,'cap on 12V',16,400);
+ a+=`<rect x="${ax-20}" y="${ay+150-18}" width="84" height="36" rx="6" class="ghost"/>`;
+ [232,276].forEach((x,c)=>{for(let r=0;r<4;r++){a+=pin(x,ay+r*50,c===0&&r===0);a+=T(c?x+20:x-20,ay+r*50+5,String(r*2+c+1),13,500,c?'start':'end');}a+=`<rect x="${x-18}" y="${ay-18}" width="36" height="86" rx="6" class="ghost"/>`+cap(x-18,ay+50-18,36,86);});
+ a+=T(254,ay-34,'JA6',20,600)+T(254,ay+214,'3–5 & 4–6',16,400);
+ const three=(x,l,top,set)=>pin(x,90,true)+pin(x,140,false)+pin(x,190,false)+cap(x-18,top?72:122,36,86)+T(x,ay-34,l,20,600)+T(x,ay+214,set,16,400);
+ b+=three(340,'JB1',true,'1–2')+three(410,'JB2',false,'2–3')+three(480,'JB3',true,'1–2');
+ b+=pin(560,90,true)+pin(604,90,false)+pin(560,140,false)+pin(604,140,false)+pin(560,190,false)+pin(604,190,false)+cap(542,172,80,36)+T(582,ay-34,'JB5',20,600)+T(582,ay+214,'5–6 PWM',16,400);
+ return `<svg viewBox="40 10 620 318"><g class="${mode==='B'?'dim':''}">${a}</g><g class="${mode==='A'?'dim':''}">${b}</g>${T(350,320,mode==='A'?'square = pin 1 · orange = cap goes here · dashed = where it came from':'square pad = pin 1 · filled bar = jumper cap · ports toward you ↓',14,400)}</svg>`;
+}
+function DIP(){
+ let s='';const bank=(x,y,n,l)=>{let g=`<rect x="${x}" y="${y}" width="${n*46+14}" height="96" rx="6" class="body"/>`;for(let i=0;i<n;i++){const sx=x+12+i*46;g+=`<rect x="${sx}" y="${y+14}" width="34" height="62" rx="4" class="slot"/><rect x="${sx+4}" y="${y+46}" width="26" height="26" rx="3" class="knob"/><text x="${sx+17}" y="${y+118}" font-size="15" text-anchor="middle">${i+1}</text>`;}g+=`<text x="${x}" y="${y-12}" font-size="19" font-weight="600">${l}</text><text x="${x+n*46+14}" y="${y-12}" font-size="15" text-anchor="end">ON ↑</text>`;return g;};
+ s+=bank(30,40,8,'SW1')+bank(30,200,4,'SW2')+`<text x="250" y="250" font-size="18" font-weight="600">every switch down</text><text x="250" y="276" font-size="16">= OFF, away from "ON"</text>`;
+ return `<svg viewBox="0 0 430 330">${s}</svg>`;
+}
+
+/* =========================================================
+   STATE + PANEL
+   ========================================================= */
+const KEY='mirror-3d-v1';
+let st={i:0,ck:{},ok:{}};
+try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&typeof v.i==='number')st=v;}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
+const $=s=>document.querySelector(s);
+const ckOf=i=>st.ck[i]||(st.ck[i]=[]);
+const total=s=>s.do.length+(s.inv?INV.length:0);
+const doneOf=i=>{const s=S[i];return ckOf(i).filter(Boolean).length>=total(s)&&(!s.check||st.ok[i]);};
+let showLabels=true;
+
+function cropPhoto(el){
+ const p=PHOTOS[el.dataset.img],b=el.dataset.box.split(',').map(Number);const cw=el.clientWidth,ch=el.clientHeight;if(!cw)return;
+ const bw=b[2]-b[0],bh=b[3]-b[1];let s=Math.min(cw/(bw*2.2),ch/(bh*2.2));s=Math.max(s,Math.max(cw/p.w,ch/p.h));
+ const iw=p.w*s,ih=p.h*s;let l=cw/2-(b[0]+bw/2)*s,t=ch/2-(b[1]+bh/2)*s;l=Math.min(0,Math.max(cw-iw,l));t=Math.min(0,Math.max(ch-ih,t));
+ const img=el.querySelector('img');img.style.cssText=`width:${iw}px;height:${ih}px;left:${l}px;top:${t}px`;
+ const bx=el.querySelector('.pbox');const full=bw>=p.w*.95;bx.style.cssText=full?'display:none':`left:${l+b[0]*s}px;top:${t+b[1]*s}px;width:${bw*s}px;height:${bh*s}px`;
+}
+function render(){
+ const i=st.i,s=S[i],ck=ckOf(i);
+ let h=`<div class="sh"><div class="num">${String(i+1).padStart(2,'0')}</div><div><div class="phs">${PH[s.ph]} · ${i+1} of ${S.length}</div><h1>${s.t}</h1></div></div>`;
+ if(s.parts&&s.parts.length)h+=`<h2>You need</h2><div class="parts">${s.parts.map(k=>`<button class="pc" type="button" data-part="${k}"><b>${PART[k][0]}</b><code>${PART[k][1]}</code></button>`).join('')}</div>`;
+ if(s.inv)h+=`<h2>Parts list · tap a part to find it in 3D</h2><ol class="do">${INV.map((k,j)=>{const x=s.do.length+j;const bm=BOM.find(z=>z.k===k);const s2=bm?bomStat(bm):'';return `<li><button type="button" data-ck="${x}" data-part="${k}" class="${ck[x]?'ck':''}"><span><b>${PART[k][0]}</b>${s2==='coming'?' <span class="st coming">on its way</span>':''}<br><code>${PART[k][1]}</code></span></button></li>`;}).join('')}</ol>`;
+ if(s.fig)h+=`<button class="phc fig" type="button" data-fig="${s.fig}">${FIG(s.fig)}<span>${s.fig==='ja'?'Your board · orange is where each red cap goes':'Your board · these already match'} · tap to enlarge</span></button>`;
+ h+=`<h2>${s.pre?'Check each one':'Do this'}</h2><ol class="do">${s.do.map((t,j)=>`<li><button type="button" data-ck="${j}" class="${ck[j]?'ck':''}"><span>${t}</span></button></li>`).join('')}</ol>`;
+ if(s.ok)h+=`<div class="box okb"><span class="bt">Looks right when</span>${s.ok}</div>`;
+ if(s.no)h+=`<div class="box nob"><span class="bt">Don't</span>${s.no}</div>`;
+ if(s.check)h+=`<div class="box cam"><span class="bt">Photo check with Claude</span>${s.check}<label><input type="checkbox" id="okbox" ${st.ok[i]?'checked':''}> Claude gave the OK</label></div>`;
+ if(s.photo){const p=PHOTOS[s.photo.img];h+=`<button class="phc" type="button" id="phc"><div class="crop" data-img="${s.photo.img}" data-box="${s.photo.box.join(',')}"><img src="${p.src}" alt="Zach's photo of the MIRROR"><i class="pbox"></i></div><span>In your photo · tap to enlarge</span></button>`;}
+ if(s.note)h+=`<p class="note">${s.note}</p>`;
+ const pn=$('#panel');pn.innerHTML=h;pn.scrollTop=0;
+ const cr=pn.querySelector('.crop');if(cr){const im=cr.querySelector('img');if(im.complete)cropPhoto(cr);else im.onload=()=>cropPhoto(cr);}
+ $('#hudStep').textContent=`Step ${i+1} · ${PH[s.ph]}`;
+ $('#tl').innerHTML=S.map((x,j)=>`<button type="button" data-go="${j}" title="${j+1}. ${x.t.replace(/"/g,'')}" aria-label="Step ${j+1}" class="${j===i?'cur':doneOf(j)?'dn':''}${j>0&&S[j-1].ph!==x.ph?' gap':''}"></button>`).join('');
+ $('#bBack').disabled=i===0;$('#bNext').textContent=i===S.length-1?'Finish':'Next';
+ const n=total(s),c=ck.filter(Boolean).length;
+ $('#stat').textContent=doneOf(i)?'Step done':s.check&&!st.ok[i]&&c>=n?'Waiting for photo OK':`${c} of ${n} ticked`;
+ const d=$('#detail');if(s.detail&&!(s.fig&&innerWidth<861)){d.hidden=false;$('#detailT').textContent=s.detail==='dip'?'SW1 and SW2 · from Digital View\'s drawing':'Jumper settings · from Digital View\'s manual';$('#detailSvg').innerHTML=s.detail==='dip'?DIP():JUMP(s.detail==='jumpA'?'A':'B');}else d.hidden=true;
+ if(location.hash!=='#s'+(i+1))history.replaceState(null,'','#s'+(i+1));
+ save();
+ if(G)G.setStep(i);
+}
+function go(j){j=Math.max(0,Math.min(S.length-1,j));if(j===st.i)return;st.i=j;render();}
+$('#panel').addEventListener('click',e=>{
+ const b=e.target.closest('[data-ck]');if(b){const ck=ckOf(st.i),k=+b.dataset.ck;ck[k]=!ck[k];const pk=b.dataset.part;if(pk&&G&&ck[k])G.focus(PART[pk][2]);render();if(pk&&BOX[pk]){const cr=$('#panel .crop');if(cr){cr.dataset.box=BOX[pk].join(',');cropPhoto(cr);}}return;}
+ const p=e.target.closest('[data-part]');if(p&&G){const n=PART[p.dataset.part][2];if(n)G.focus(n);return;}
+ {const fg=e.target.closest('[data-fig]');if(fg){$('#dPhotoT').textContent=fg.dataset.fig==='ja'?'Your board · JA3 and JA6':'Your board · JB1–JB5';$('#lb').innerHTML=FIG(fg.dataset.fig);$('#dPhoto').showModal();return;}}
+ if(e.target.closest('#phc')){const s=S[st.i],P=PHOTOS[s.photo.img],b=s.photo.box;$('#dPhotoT').textContent=P.t;$('#lb').innerHTML=`<img src="${P.src}" alt="Zach's photo"><i class="pbox" style="left:${b[0]/P.w*100}%;top:${b[1]/P.h*100}%;width:${(b[2]-b[0])/P.w*100}%;height:${(b[3]-b[1])/P.h*100}%;${b[2]-b[0]>=P.w*.95?'display:none':''}"></i>`;$('#dPhoto').showModal();}
+});
+$('#panel').addEventListener('change',e=>{if(e.target.id==='okbox'){st.ok[st.i]=e.target.checked;render();}});
+$('#tl').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(+b.dataset.go);});
+$('#bBack').onclick=()=>go(st.i-1);
+$('#bNext').onclick=()=>{if(st.i===S.length-1){buildList();$('#dSteps').showModal();}else go(st.i+1);};
+document.addEventListener('keydown',e=>{if(document.querySelector('dialog[open]'))return;if(e.key==='ArrowRight')go(st.i+1);if(e.key==='ArrowLeft')go(st.i-1);});
+const USE={resp:'respPlace',opal:'opalPlace',usbc:'opalUsb',alt:'orient',osd:'osd',osdc:'osd',pwr:'pp2',bl:'cnb1',lvds:'lvAlt',mw:'chain',ad:'chain',pig:'chain',wago:'w1',ac:'meter',hdmi:'mac',mac:'mac',meter:'meter',sup:'place',vhb:'place',ipa:'place',ctm:'arrange'},ALWAYS=['alt','osd','wago','mw'];
+const bomStat=b=>b.stat==='buy'&&st.got&&st.got[b.k]?'have':b.k==='lvds'&&st.lvdsIn?'have':b.k==='meter'&&st.meterIn?'have':b.stat;
+function renderParts(sel){
+ const P=PHOTOS.parts,X0=20,Y0=540,W0=1310,H0=1100;const idx=k=>BOM.findIndex(b=>b.k===k)+1;
+ const s=BOM.find(b=>b.k===sel);const bb=s&&s.box;
+ const pins=BOM.filter(b=>b.box).map(b=>{const cx=(b.box[0]+b.box[2])/2,cy=(b.box[1]+b.box[3])/2;return `<button class="pin ${b.k===sel?'on':''}" type="button" data-pk="${b.k}" style="left:${(cx-X0)/W0*100}%;top:${(cy-Y0)/H0*100}%" aria-label="${b.n}">${idx(b.k)}</button>`;}).join('');
+ const box=bb?`<i class="pbox" style="left:${(bb[0]-X0)/W0*100}%;top:${(bb[1]-Y0)/H0*100}%;width:${(bb[2]-bb[0])/W0*100}%;height:${(bb[3]-bb[1])/H0*100}%"></i>`:'';
+ const build=BOM.filter(b=>b.stat!=='later'),later=BOM.filter(b=>b.stat==='later');
+ const have=build.filter(b=>['have','yours'].includes(bomStat(b))).length;
+ const card=b=>{const stt=bomStat(b);return `<button class="bi ${b.k===sel?'on':''}" type="button" data-pk="${b.k}"><span class="bn">${idx(b.k)}</span><span><b>${b.n}</b> <span class="src">× ${b.q}</span><code>${b.p}</code><p>${b.role}</p><p class="to">${b.to}</p><span class="bm"><span class="st ${stt}">${stt==='have'&&b.stat!=='have'?'In hand':STAT[stt]}</span><span class="src">${b.src}</span>${USE[b.k]?`<span class="mini" data-go2="${N[USE[b.k]]}">Used in step ${N[USE[b.k]]+1}</span>`:''}${b.g&&(ALWAYS.includes(b.k)||(USE[b.k]&&st.i>=N[USE[b.k]]))?`<span class="mini" data-show="${b.g}">Show in 3D</span>`:''}${b.k==='lvds'?`<span class="mini" data-arr="lvds">${st.lvdsIn?'Mark as not arrived':'Mark as arrived'}</span>`:''}${b.stat==='buy'?`<span class="mini" data-arr="b:${b.k}">${st.got&&st.got[b.k]?'Mark as not bought':'I have it'}</span>`:''}${b.k==='meter'?`<span class="mini" data-arr="meter">${st.meterIn?'I don\'t have one':'I have one'}</span>`:''}</span></span></button>`;};
+ $('#partsBody').innerHTML=`<div class="pw"><div class="pph"><div class="pfr"><img src="${P.src}" alt="Zach's parts laid out on the floor">${box}${pins}</div><p class="pnote">${bb?`<b>${idx(sel)}. ${s.n}</b> in your layout photo.`:s?`<b>${s.n}</b> isn't in the photo.`:'Tap a number or a part to find it.'}</p></div><div><p class="tally"><b>${have} of ${build.length}</b> build parts ready${st.lvdsIn?'.':'. Waiting on the LVDS cable from Edge Electronics.'}</p><div class="bh">For the display build</div><div class="bom">${build.filter(b=>b.stat!=='buy').map(card).join('')}</div><div class="bh">Mounting it for good · step ${N.place+1}</div><div class="bom">${build.filter(b=>b.stat==='buy').map(card).join('')}</div><div class="bh">Phase 2 · voice and gestures</div><div class="bom">${later.map(card).join('')}</div><p class="note">Digital View approved both substitutions in writing: 426013600-3 for the power cable, and 427493710-3 (1000 mm) for the video cable.</p></div></div>`;
+}
+$('#bParts').onclick=()=>{renderParts(null);$('#dParts').showModal();};
+$('#partsBody').addEventListener('click',e=>{const g2=e.target.closest('[data-go2]');if(g2){$('#dParts').close();go(+g2.dataset.go2);return;}const sh=e.target.closest('[data-show]');if(sh){$('#dParts').close();if(G)G.focus(sh.dataset.show);return;}const ar=e.target.closest('[data-arr]');if(ar&&ar.dataset.arr.startsWith('b:')){const k=ar.dataset.arr.slice(2);st.got=st.got||{};st.got[k]=!st.got[k];save();renderParts(k);render();return;}if(ar){const k=ar.dataset.arr==='lvds'?'lvdsIn':'meterIn';st[k]=!st[k];save();renderParts(ar.dataset.arr);render();return;}const p=e.target.closest('[data-pk]');if(p){renderParts(p.dataset.pk);}});
+function buildList(){let h='';PH.forEach((p,pi)=>{h+=`<h4>${p}</h4>`;S.forEach((s,j)=>{if(s.ph!==pi)return;h+=`<button type="button" data-go="${j}" class="${j===st.i?'cur':''}"><span class="n">${String(j+1).padStart(2,'0')}</span><span>${s.t}</span><span class="s">${doneOf(j)?'Done':''}</span></button>`;});});h+=`<p class="note">Progress is saved in this browser.</p><button class="sb" type="button" id="reset">Clear all ticks</button>`;$('#stepList').innerHTML=h;}
+$('#stepList').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){$('#dSteps').close();go(+b.dataset.go);return;}if(e.target.id==='reset'){st.ck={};st.ok={};buildList();render();}});
+$('#bSteps').onclick=()=>{buildList();$('#dSteps').showModal();};
+$('#bSafe').onclick=()=>$('#dSafe').showModal();
+$('#helpList').innerHTML=HELP.map(([q,a])=>`<div class="tr"><b>${q}</b><p>${a}</p></div>`).join('')+`<p class="note">For anything else: unplug the wall first, then send me a photo of what you see.</p>`;
+$('#bHelp').onclick=()=>$('#dHelp').showModal();
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+window.addEventListener('hashchange',()=>{const m=/^#s(\d+)$/.exec(location.hash);if(m)go(+m[1]-1);});
+$('#tLabels').onclick=e=>{showLabels=!showLabels;e.currentTarget.classList.toggle('on',showLabels);};
+new ResizeObserver(()=>{const c=$('#panel .crop');if(c)cropPhoto(c);}).observe($('#panel'));
+
+/* =========================================================
+   3D
+   ========================================================= */
+let G=null;
+function init3D(){
+ const T3=window.THREE;if(!T3||!T3.OrbitControls)throw new Error('no three');
+ const view=$('#view');
+ const renderer=new T3.WebGLRenderer({antialias:true});
+ renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputEncoding=T3.sRGBEncoding;renderer.toneMapping=T3.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+ renderer.shadowMap.enabled=true;renderer.shadowMap.type=T3.PCFSoftShadowMap;
+ view.insertBefore(renderer.domElement,view.firstChild);
+ const scene=new T3.Scene();
+ const camera=new T3.PerspectiveCamera(38,1,.4,3000);camera.position.set(60,180,200);
+ const controls=new T3.OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.08;controls.minDistance=5;controls.screenSpacePanning=true;controls.panSpeed=1.1;controls.keyPanSpeed=20;controls.touches={ONE:T3.TOUCH.ROTATE,TWO:T3.TOUCH.DOLLY_PAN};controls.maxDistance=650;controls.maxPolarAngle=Math.PI*.49;controls.target.set(0,4,0);
+ const V=(x,y,z)=>new T3.Vector3(x,y,z);
+ const lin=c=>new T3.Color(c).convertSRGBToLinear();
+ const REG={};const HIL=[];
+ const edgeMat=new T3.LineBasicMaterial({color:0x000000,transparent:true,opacity:.22});
+ const mat=(c,r=.62,m=.05)=>new T3.MeshStandardMaterial({color:lin(c),roughness:r,metalness:m});
+ const add=(p,o)=>{p.add(o);return o;};
+ function grp(parent,name,label,x=0,y=0,z=0){const g=new T3.Group();g.position.set(x,y,z);if(name){g.name=name;REG[name]=g;}if(label)g.userData.label=label;parent.add(g);return g;}
+ function bx(p,w,h,d,c,x,y,z,o={}){const m=new T3.Mesh(new T3.BoxGeometry(w,h,d),o.mat||mat(c,o.r??.62,o.m??.05));m.position.set(x,y+h/2,z);m.castShadow=o.cs!==false;m.receiveShadow=true;if(o.edges!==false)m.add(new T3.LineSegments(new T3.EdgesGeometry(m.geometry),edgeMat));p.add(m);return m;}
+ function cy(p,r,h,c,x,y,z,o={}){const m=new T3.Mesh(new T3.CylinderGeometry(r,o.r2??r,h,o.seg||18),mat(c,o.r??.5,o.m??.1));m.position.set(x,y+h/2,z);m.castShadow=true;m.receiveShadow=true;if(o.rx)m.rotation.x=o.rx;if(o.rz)m.rotation.z=o.rz;p.add(m);return m;}
+ function anchor(p,name,x,y,z,dir=[0,0,1],label){const a=grp(p,name,label,x,y,z);a.userData.dir=V(...dir);return a;}
+ function staticTube(p,pts,r,c,label){const cv=new T3.CatmullRomCurve3(pts.map(q=>V(...q)),false,'centripetal');const m=new T3.Mesh(new T3.TubeGeometry(cv,Math.max(30,pts.length*16),r,8,false),mat(c,.55,.05));m.castShadow=true;m.receiveShadow=true;if(label)m.userData.label=label;p.add(m);return m;}
+
+
+ const maxAniso=renderer.capabilities.getMaxAnisotropy();
+ function ctex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');draw(g,w,h);const t=new T3.CanvasTexture(c);t.encoding=T3.sRGBEncoding;t.anisotropy=maxAniso;return t;}
+ function slab(p,w,h,d,tex,side,x,y,z){const sm=mat(side,.6,.05);const tm=new T3.MeshStandardMaterial({map:tex,roughness:.55,metalness:.05});const m=new T3.Mesh(new T3.BoxGeometry(w,h,d),[sm,sm,tm,sm,sm,sm]);m.position.set(x,y+h/2,z);m.castShadow=true;m.receiveShadow=true;m.add(new T3.LineSegments(new T3.EdgesGeometry(m.geometry),edgeMat));p.add(m);return m;}
+ const GOLD='#d6b25a',SILV='#c9ccd0';
+ /* lights + ground */
+ const hemi=add(scene,new T3.HemisphereLight(0xffffff,0x8a8a8a,.62));
+ const sun=add(scene,new T3.DirectionalLight(0xffffff,1.05));sun.position.set(-70,170,90);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);const sc=sun.shadow.camera;sc.left=-130;sc.right=130;sc.top=130;sc.bottom=-130;sc.near=10;sc.far=500;sun.shadow.bias=-.0004;sun.shadow.normalBias=.03;
+ const fill=add(scene,new T3.DirectionalLight(0xffffff,.28));fill.position.set(120,60,-80);
+ const floorMat=new T3.MeshStandardMaterial({color:0xffffff,roughness:.95});
+ const floor=new T3.Mesh(new T3.PlaneGeometry(3000,3000),floorMat);floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+ const grid=new T3.GridHelper(600,60,0xffffff,0xffffff);grid.material.transparent=true;grid.material.opacity=.07;grid.position.y=.02;scene.add(grid);
+ scene.fog=new T3.Fog(0xffffff,420,1300);
+
+ /* pivot (stand-up hinge at the MIRROR's bottom edge) */
+ const pivot=grp(scene,'pivot',null,0,0,71.2);
+ const mg=grp(pivot,'mirror',null,0,0,-71.2);
+
+ /* blanket */
+ const blanket=bx(scene,68,.8,152,'#a9a7a2',0,0,0,{r:.98,edges:false});blanket.userData.label='Blanket';
+ const glow=new T3.Mesh(new T3.PlaneGeometry(64,150),new T3.MeshBasicMaterial({color:0xfff3e2,transparent:true,opacity:0,depthWrite:false}));glow.rotation.x=-Math.PI/2;glow.position.y=.83;scene.add(glow);
+
+ /* ---------------- the MIRROR, modelled from the photos (cm) ---------------- */
+ const K='#1c1d1f',KA='#26272a',SIL='#b8bcbf',SIL2='#c9ccce',PCB='#1f5c3c',WH='#efe9dc';
+ const body=grp(mg,'chassis','MIRROR chassis');
+ bx(body,57,3.5,142.4,K,0,.8,0,{r:.55,m:.25});
+ const screenCv=document.createElement('canvas');screenCv.width=420;screenCv.height=1050;const sctx=screenCv.getContext('2d');
+ const screenTex=new T3.CanvasTexture(screenCv);screenTex.encoding=T3.sRGBEncoding;screenTex.anisotropy=4;
+ const screenMat=new T3.MeshStandardMaterial({color:lin('#0b0c0d'),roughness:.32,metalness:.45,emissive:0xffffff,emissiveMap:screenTex,emissiveIntensity:0});
+ const screen=new T3.Mesh(new T3.PlaneGeometry(55.6,141),screenMat);screen.rotation.x=Math.PI/2;screen.position.y=.78;mg.add(screen);
+ REG.screenC=grp(mg,'screenC',null,0,.8,0);
+ bx(body,55.2,.2,92.2,SIL,-.15,4.3,-16.6,{r:.42,m:.65});
+ bx(body,55.2,.2,9.2,SIL,-.15,4.3,24.9,{r:.42,m:.65});
+ [[-26,-36,18,16],[-1,-36,22,16],[16,-30,10,26],[-24,-1,12,10],[14,-1,12,10],[-4,2,16,6]].forEach(([x,z,w,d])=>bx(body,w,.1,d,SIL,x+w/2,4.5,z+d/2,{r:.42,m:.65,cs:false}));
+ bx(body,57,.45,8.6,K,0,4.3,-66.9,{r:.7,m:.2});bx(body,57,.45,41.8,K,0,4.3,50.3,{r:.7,m:.2});
+ for(const [x,z,w,d] of [[-28.1,0,.8,142.4],[28.1,0,.8,142.4],[0,-70.8,57,.8],[0,70.8,57,.8]])bx(body,w,2.2,d,K,x,4.3,z,{r:.6,m:.25});
+ bx(body,56,2.2,8.4,KA,0,4.5,-52.8,{r:.7,m:.2});bx(body,56,2.2,8.8,KA,0,4.5,15.9,{r:.7,m:.2});
+ /* T-Con + panel ribbons */
+ const tcon=grp(mg,'tcon','T-Con board');bx(tcon,13,.35,12.5,SIL2,-19.5,4.5,-21,{r:.4,m:.6});
+ bx(tcon,2,.22,10.2,PCB,-14.6,4.85,-21.3);for(const z of [-25,-23.6,-15.6])cy(tcon,.25,.5,'#2a2a2a',-15.1,5.07,z);bx(tcon,.8,.12,.8,'#141414',-15,5.07,-17,{edges:false});
+ const tIn=anchor(mg,'tconIn',-13.6,5.07,-19.2,[1,0,0],'Video input (T-Con) · FI-RE51 socket');
+ bx(tIn,.62,.42,3.3,'#d9d2bf',-.31,0,0,{r:.5});bx(tIn,.62,.05,3.3,SILV,-.31,.42,0,{m:.85,r:.3});bx(tIn,.05,.3,3.0,'#2a2a2a',0,.06,0,{edges:false});
+ const ffc=grp(mg,'ffc','Panel ribbons (bonded, never touch)');
+ for(const z of [-23.5,-16.1]){bx(ffc,5.2,.06,3.4,'#ebc9c2',-23,4.5,z,{edges:false});bx(ffc,2.2,.3,3.8,PCB,-19.6,4.5,z);bx(ffc,1.4,.3,3.8,PCB,-26.4,4.5,z);bx(ffc,.5,.35,3.5,'#e9e4d6',-20.9,4.8,z,{r:.5});bx(ffc,.5,.35,3.5,'#e9e4d6',-25.1,4.8,z,{r:.5});}
+ /* LED driver (center shield) */
+ const led=grp(mg,'ledDriver','LED driver (high voltage)');
+ const shieldTex=ctex(812,660,(g,w,h)=>{const gr=g.createLinearGradient(0,0,w,h);gr.addColorStop(0,'#d6d9db');gr.addColorStop(1,'#b9bdc0');g.fillStyle=gr;g.fillRect(0,0,w,h);g.fillStyle='#1d5c39';g.fillRect(0,0,w,56);g.fillStyle='#f1f1e8';g.font='600 18px Geist, sans-serif';g.fillText('CN1',150,40);g.fillText('CN2',570,40);g.strokeStyle='rgba(0,0,0,.2)';g.lineWidth=3;g.strokeRect(60,110,690,320);g.strokeRect(80,130,650,280);g.strokeStyle='rgba(0,0,0,.6)';g.lineWidth=5;g.beginPath();g.moveTo(406,170);g.lineTo(452,250);g.lineTo(360,250);g.closePath();g.stroke();g.fillStyle='rgba(0,0,0,.65)';g.textAlign='center';g.font='700 44px Geist, sans-serif';g.fillText('!',406,240);g.font='600 30px Geist, sans-serif';g.fillText('HIGH VOLTAGE',406,300);g.font='22px Geist, sans-serif';g.fillText('LED DRIVER',406,336);for(let i=0;i<5;i++){g.fillStyle='#1d5c39';g.fillRect(60+i*150,460,110,170);g.fillStyle='rgba(214,178,90,.7)';for(let q=0;q<48;q++)g.fillRect(68+i*150+(q%6)*17,470+Math.floor(q/6)*19,5,5);}g.fillStyle='#1d5c39';g.fillRect(300,630,212,30);g.fillStyle='#f1f1e8';g.font='600 18px Geist, sans-serif';g.fillText('CN101',406,652);});
+ slab(led,20.3,1.1,16.5,shieldTex,SIL2,.05,4.5,-14.75);
+ for(const x of [-7.6,-3.85,-.1,3.65,7.4])bx(led,1.5,.75,1.5,'#3c3d40',x,5.6,-10.2,{r:.4,m:.5});
+ const ledOut=grp(mg,'ledOut','LED outputs CN1/CN2 (high voltage)');for(const x of [-4.55,3.5]){bx(ledOut,3.5,.75,1.1,WH,x,5.6,-22.4,{r:.5});bx(ledOut,3.1,.1,.4,'#c9c3b4',x,6.35,-22.4,{edges:false});}
+ const lIn=anchor(mg,'ledIn',.2,5.0,-6.4,[0,0,1],'Backlight input · CN101');bx(lIn,3.6,.75,1.0,WH,0,0,-.55,{r:.5});bx(lIn,3.3,.4,.05,'#2a2a2a',0,.12,-.04,{edges:false});
+  staticTube(mg,[[-4.55,6.4,-22.9],[-4.6,5.0,-26.5],[-12,4.8,-27.2],[-24.6,4.8,-27.6]],.17,'#d4372c','LED string wires');
+ staticTube(mg,[[-4.2,6.4,-22.9],[-4.3,5.0,-26.8],[-12,4.8,-27.6],[-24.6,4.8,-28]],.17,'#e9e4da','LED string wires');
+ staticTube(mg,[[3.5,6.4,-22.9],[3.6,5.0,-27.5],[14,4.8,-28.5],[23.2,4.8,-29.5],[23.4,4.8,-16]],.17,'#d4372c','LED string wires');
+ staticTube(mg,[[3.9,6.4,-22.9],[4.0,5.0,-27.8],[14,4.8,-28.9],[22.8,4.8,-29.9],[23,4.8,-16]],.17,'#e9e4da','LED string wires');
+ /* cable bundles along both sides */
+ [[-19.6,0],[-18.6,.2],[-20.5,.1]].forEach(([x])=>staticTube(mg,[[x+2,5.1,-64],[x,5.0,-58],[x,4.95,-46],[x,4.95,8],[x,5.0,22],[x-1,5.0,33]],.38,'#141516','Cable bundle'));
+ [21.4,22.3,23.2,24.1].forEach(x=>staticTube(mg,[[x-5,5.1,-64],[x,5.0,-58],[x,4.95,-46],[x,4.95,8],[x,5.0,22],[x-2,5.0,32]],.38,'#141516','Cable bundle'));
+ /* top boards */
+ const top=grp(mg,'topBoards','Original MIRROR boards (computer, camera, mics)');
+ bx(top,9.9,.3,4.6,PCB,-8.6,4.75,-67.3);bx(top,2.6,.4,2.6,'#9aa0a5',-7,5.05,-67.6,{m:.7});bx(top,1.3,.6,1,'#111',-4.6,5.05,-65.5);
+ bx(top,5.3,.3,3.6,PCB,.25,4.75,-67.8);bx(top,2,.5,2,'#b08a3a',.6,5.05,-68,{m:.6});
+ bx(top,10.7,.3,1.9,'#a8282a',10.2,4.75,-69.4);for(const x of [6.4,9,11.6,14.2])bx(top,1.3,.7,.9,WH,x,5.05,-69.2);
+ bx(top,5.3,.25,1.5,'#111',-20,4.75,-65.8);
+ /* old cables (plugs are animated endpoints, built later) */
+ /* bottom electronics */
+ const psu=grp(mg,'psu','MEGMEET power supply (mains)');
+ bx(psu,19.9,.3,20.6,'#e6dab6',15.6,4.75,39.8,{r:.8});
+ for(const [x,z,w,d] of [[11,34,7,2.2],[15,38.5,8,2],[21.5,33,2.4,4],[13,45.5,3.2,2.6],[21,45.5,6,2.4]])bx(psu,w,2,d,'#1b1c1e',x,5.05,z,{r:.5,m:.5});
+ for(const [x,z] of [[8.8,39],[8.8,41.3],[18,43],[19.6,43],[21.2,43]])cy(psu,.7,1.6,'#222',x,5.05,z);
+ cy(psu,1.3,1.6,'#c08a40',10,5.05,31.6,{m:.4});
+ const acb=grp(mg,'acBracket','Mains inlet tray');bx(acb,10.4,2.6,24.9,'#3a3935',.8,4.75,57.6,{r:.7,m:.3});bx(acb,5.6,.05,7.5,'#0c0c0c',.8,7.36,57,{edges:false});
+ for(const x of [-1.6,-.6,.4])bx(acb,.6,1.2,1.6,'#7aa4d8',x,7.35,44,{edges:false});
+ const amp=grp(mg,'amp','Original audio amplifier');bx(amp,10.7,.3,4.6,'#c3272a',-20,4.75,47.8);bx(amp,3,1.4,3.6,'#18191b',-21,5.05,47.8,{m:.5});for(const z of [46.4,47.8,49.2])cy(amp,.5,1,'#222',-17.4,5.05,z);
+ const spk=grp(mg,'speakers','Speakers');bx(spk,20,3,20.7,'#151617',-15,4.75,59.7,{r:.75});bx(spk,19.5,3,20.7,'#151617',16.9,4.75,59.7,{r:.75});
+ staticTube(mg,[[-15,5.1,45.5],[-8,5.1,44],[2,5.1,45]],.2,'#c62b2b','Amp power');staticTube(mg,[[-15,5.1,46],[-8,5.1,44.6],[2.6,5.1,45.4]],.2,'#141414','Amp power');
+ const danger=grp(mg,'danger','Red zone: MEGMEET + mains inlet');
+ const dMat=new T3.MeshBasicMaterial({color:0xdf2f28,transparent:true,opacity:.08,depthWrite:false});
+ for(const [x,z,w,d] of [[15.6,39.8,21,21.6],[.8,57.6,11.4,26]]){const m=new T3.Mesh(new T3.BoxGeometry(w,4.4,d),dMat);m.position.set(x,4.75+2.2,z);danger.add(m);const e=new T3.LineSegments(new T3.EdgesGeometry(m.geometry),new T3.LineBasicMaterial({color:0xdf2f28}));m.add(e);}
+
+ /* ---------------- the new hardware rig (cardboard bench) ---------------- */
+ const rig=grp(mg,'rig',null,50,0,-10);
+ const benchPos=V(50,0,-10),mirrorPos=V(6,4.5,3.25);
+ const card=bx(rig,28,.3,14.5,'#c8a679',0,0,0,{r:.95});card.userData.label='Cardboard';REG.card=card;
+ const alt=grp(rig,'alt','ALT-1920 controller',-4,.3,0);
+ const s=16/540,P=(sx,sy)=>[(sx-270)*s,(sy-210)*s],PI_=8.57;
+ const altTex=ctex(1620,1260,g=>{g.scale(3,3);const gr=g.createLinearGradient(0,0,540,420);gr.addColorStop(0,'#206541');gr.addColorStop(1,'#175333');g.fillStyle=gr;g.fillRect(0,0,540,420);
+  let sd=11;const rnd=()=>{sd=sd*16807%2147483647;return sd/2147483647;};
+  g.strokeStyle='rgba(140,205,155,.2)';g.lineWidth=.9;for(let i=0;i<80;i++){let x=60+rnd()*420,y=40+rnd()*300;g.beginPath();g.moveTo(x,y);for(let j=0;j<4;j++){if(j%2)x+=(rnd()-.5)*150;else y+=(rnd()-.5)*110;x=Math.max(55,Math.min(480,x));y=Math.max(30,Math.min(345,y));g.lineTo(x,y);}g.stroke();}
+  g.strokeStyle='rgba(140,205,155,.3)';for(let i=0;i<16;i++){g.beginPath();g.moveTo(50,154+i*7);g.lineTo(120,154+i*7);g.lineTo(176,160+i*6);g.stroke();}
+  g.fillStyle='rgba(214,178,90,.55)';for(let i=0;i<170;i++){g.beginPath();g.arc(55+rnd()*430,32+rnd()*320,1.1,0,7);g.fill();}
+  for(const [x,y] of [[24,24],[516,24],[24,396],[516,180]]){g.fillStyle='#d6b25a';g.beginPath();g.arc(x,y,11,0,7);g.fill();g.fillStyle='#0b0b0b';g.beginPath();g.arc(x,y,6,0,7);g.fill();}
+  const pads=(x,y,w,h,n)=>{g.fillStyle='#c9ccd0';for(let i=0;i<n;i++){const t=(i+.5)/n;g.fillRect(x+t*w-.6,y-5,1.2,4);g.fillRect(x+t*w-.6,y+h+1,1.2,4);g.fillRect(x-5,y+t*h-.6,4,1.2);g.fillRect(x+w+1,y+t*h-.6,4,1.2);}};pads(181,151,108,108,30);pads(320,212,58,58,16);
+  g.strokeStyle='#f1f1e8';g.fillStyle='#f1f1e8';g.lineWidth=1;const T=(t,x,y,sz=9,a='left',w=600)=>{g.font=`${w} ${sz}px Geist, sans-serif`;g.textAlign=a;g.fillText(t,x,y);};const B=(x,y,w,h)=>g.strokeRect(x,y,w,h);
+  B(12,148,42,116);T('J3',30,142,12,'center');T('LVDS',33,276,7,'center');
+  B(76,28,128,36);T('SW1',140,76,10,'center');T('ON',78,24,7);B(76,94,72,36);T('SW2',112,142,10,'center');T('ON',78,90,7);
+  B(293,47,21,38);T('JA6',290,72,8,'right');T('1',291,57,6,'right');
+  B(397,100,21,38);T('JA3',407.3,96,8,'center');['18V','12V','5V','3.3V'].forEach((t,r)=>T(t,394,108.5+r*PI_,6,'right'));B(372,6,40,32);['1-2  18V','3-4  12V','5-6  5V','7-8  3.3V'].forEach((t,r)=>T(t,375,13.5+r*7.4,5.5,'left'));
+  B(423,119,10,27);T('JB1',428,115,7,'center');B(435,119,10,27);T('JB2',440,155,7,'center');B(447,119,10,27);T('JB3',452,115,7,'center');B(461.5,119,19,27);T('JB5',471.3,115,7,'center');
+  g.fillRect(424,120,8,8);g.fillRect(436,120,8,8);g.fillRect(448,120,8,8);g.fillRect(463,120,8,8);g.fillRect(399,102,8,8);g.fillRect(295,49,8,8);
+  T('CNB2',488,70,8,'right');T('CNA1',488,131,8,'right');T('CNB1',488,251,8,'right');T('CNC1',488,322,8,'right');
+  B(452,287,12,26);T('JB7',458,283,6,'center');B(468,287,12,18);T('JP6',474,283,6,'center');
+  T('LED1',415,44,7,'center');T('LED5A1',398,330,6,'center');T('PP2',430,392,10,'right');
+  T('J1',48,364,8,'center');T('DP',137,368,8,'center');T('HDMI',237,368,8,'center');T('VGA',358,356,8,'center');
+  T('DIGITAL VIEW',64,304,11,'left',700);T('ALT-1920   41764001X-3',64,318,8);});
+ slab(alt,16,.16,12.44,altTex,'#174a2d',0,0,0);
+ {const [a,b]=P(235,205);bx(alt,3.2,.3,3.2,'#17181a',a,.16,b,{r:.4});const [c,d]=P(349,241);bx(alt,1.7,.25,1.7,'#17181a',c,.16,d,{r:.4});}
+ {const [a,b]=P(362,114);bx(alt,1.0,.42,1.0,'#9a9c9f',a,.16,b,{r:.55,m:.3});}
+ for(const [sx,sy] of [[150,330],[168,330],[440,300]]){const [a,b]=P(sx,sy);cy(alt,.3,.8,'#9da3a8',a,.16,b,{m:.7,r:.35});cy(alt,.31,.02,'#2a2a2a',a,.96,b);}
+ {const [a,b]=P(300,320);bx(alt,.9,.45,.9,'#2b2b2d',a,.16,b,{r:.5});}
+ const pin3=(p,sx,sy)=>{const [a,b]=P(sx,sy);bx(p,.25,.25,.25,'#141414',a,.16,b,{edges:false});cy(p,.045,.62,GOLD,a,.16,b,{m:.9,r:.3,seg:4});};
+ const capOn=(p,s1,s2,col='#1b1b1d')=>{const [a1,b1]=P(...s1),[a2,b2]=P(...s2);const hz=Math.abs(a2-a1)>Math.abs(b2-b1);const m=bx(p,hz?.42:.21,.4,hz?.21:.42,col,(a1+a2)/2,.42,(b1+b2)/2,{r:.45});if(col!=='#1b1b1d')m.userData.noHi=1;};
+ const sw=grp(alt,'SW','SW1 / SW2 DIP switches · all OFF');
+ {let [a,b]=P(140,46);bx(sw,3.55,.32,.95,'#c4302b',a,.16,b,{r:.5});for(let i=0;i<8;i++){const [x,z]=P(84+14.6*i+3,52);bx(sw,.22,.12,.3,'#f4f1ea',x,.48,z,{edges:false});}
+  [a,b]=P(112,112);bx(sw,1.9,.32,.95,'#c4302b',a,.16,b,{r:.5});for(let i=0;i<4;i++){const [x,z]=P(86+16*i,118);bx(sw,.22,.12,.3,'#f4f1ea',x,.48,z,{edges:false});}}
+ const ja=grp(alt,'JA','JA3 (12V row) + JA6 (middle rows)');const RED='#b8322e',BLU='#2f43a8';
+ for(let r=0;r<4;r++)for(let c=0;c<2;c++)pin3(ja,403+c*PI_,106+r*PI_);capOn(ja,[403,106+PI_],[403+PI_,106+PI_],RED);
+ for(let r=0;r<4;r++)for(let c=0;c<2;c++)pin3(ja,299+c*PI_,53+r*PI_);for(let c=0;c<2;c++)capOn(ja,[299+c*PI_,53+PI_],[299+c*PI_,53+2*PI_],RED);
+ const jb=grp(alt,'JB','JB1 1–2 · JB2 2–3 · JB3 1–2 · JB5 5–6');
+ [[428,0],[440,1],[452,0]].forEach(([x,low])=>{for(let r=0;r<3;r++)pin3(jb,x,124+r*PI_);capOn(jb,[x,124+low*PI_],[x,124+(low+1)*PI_],BLU);});
+ for(let r=0;r<3;r++)for(let c=0;c<2;c++)pin3(jb,467+c*PI_,124+r*PI_);capOn(jb,[467,124+2*PI_],[467+PI_,124+2*PI_],BLU);
+ {const [a,b]=P(355,95);grp(alt,'JAc','',a,.3,b);const [c,d]=P(452,133);grp(alt,'JBc','',c,.3,d);}
+ const jx=grp(alt,'JX','JB7 empty · JP6 leave as it came');for(let r=0;r<3;r++)pin3(jx,458,291+r*PI_);for(let r=0;r<2;r++)pin3(jx,474,291+r*PI_);
+ {const [a,b]=P(415,52);const l=grp(alt,'LED1','LED1 · status',a,.16,b);REG.LED1m=bx(l,.32,.14,.2,'#e9dede',0,0,0,{edges:false});}
+ {const [a,b]=P(398,338);const l=grp(alt,'LEDP','LED5A1 · power',a,.16,b);REG.LEDPm=bx(l,.32,.14,.2,'#e9dede',0,0,0,{edges:false});}
+ const rh=(name,label,sx,sy,len,pins)=>{const [a,b]=P(sx,sy);const g=grp(alt,name,label,a,.16,b);g.userData.dir=V(1,0,0);bx(g,.62,.55,len,'#f1ede4',-.08,0,0,{r:.45});bx(g,.04,.36,len-.16,'#2b2b2b',.25,.08,0,{edges:false});for(let i=0;i<pins;i++)bx(g,.12,.05,.05,GOLD,.21,.3,-(len-.32)/2+i*(len-.32)/Math.max(1,pins-1),{edges:false,m:.9});return g;};
+ rh('CNB2','CNB2',515,64,.9,3);rh('CNA1','CNA1 · aux power out',515,127,1.15,4);rh('CNB1','CNB1 · backlight',515,246,1.35,5);rh('CNC1','CNC1 · OSD',515,319,1.75,12);
+ {const [a,b]=P(31,206);const g=grp(alt,'J3','J3 · LVDS socket (FI-RE51)',a,.16,b);g.userData.dir=V(-1,0,0);bx(g,.62,.42,3.3,'#d9d2bf',.31,0,0,{r:.5});bx(g,.62,.05,3.3,SILV,.31,.42,0,{m:.85,r:.3});bx(g,.04,.3,3.0,'#2a2a2a',0,.06,0,{edges:false});}
+ {const [a,b]=P(480,384);const g=grp(alt,'PP2','PP2 · power in (Micro-Fit)',a,.16,b);g.userData.dir=V(0,0,1);bx(g,1.05,.95,.95,'#1a1a1b',0,0,-.47,{r:.5});for(const x of [-.25,.25])bx(g,.3,.3,.04,'#050505',x,.3,.0,{edges:false});bx(g,.4,.12,.5,'#1a1a1b',0,.95,-.4,{r:.5});}
+ const port=(name,label,sx,w,h,col,metal)=>{const [a,b]=P(sx,404);const g=grp(alt,name,label,a,.16,b);g.userData.dir=V(0,0,1);bx(g,w,h,1.15,col,0,0,-.57,{m:metal?.85:.1,r:metal?.3:.5});bx(g,w*.8,h*.55,.04,'#0b0b0b',0,h*.22,.02,{edges:false});return g;};
+ port('P4','DisplayPort (not this one)',137,1.65,.6,SILV,1);port('P3','P3 · HDMI input',237,1.55,.6,SILV,1);
+ {const g=port('P1','VGA (not this one)',358,3.1,1.0,'#2d55c4',0);bx(g,3.1,1.25,.07,SILV,0,0,.0,{m:.85,r:.3});for(const x of [-1.25,1.25])cy(g,.18,.3,'#bdbdbd',x,.5,.15,{rx:Math.PI/2,m:.8,seg:6});}
+ {const [a,b]=P(48,392);cy(alt,.42,.9,'#141414',a,.16,b);}
+ /* OSD button board: 8 buttons, labels printed beside each */
+ const osd=grp(rig,'osd','OSD button board · 416100520-3',11.4,.3,2.6);
+ const OSDB=[['ON/OFF','MENU'],['SEL UP','SEL DN'],['−','+'],['BRI −','BRI +']];
+ const osdTex=ctex(360,940,(g,w,h)=>{g.fillStyle='#1e6040';g.fillRect(0,0,w,h);g.fillStyle='rgba(214,178,90,.5)';for(let i=0;i<40;i++)g.fillRect(30+(i*53)%300,30+(i*97)%880,4,4);g.fillStyle='#f1f1e8';g.textAlign='center';g.font='600 22px Geist, sans-serif';OSDB.forEach((row,r)=>row.forEach((t,c)=>g.fillText(t,190+c*100,180+r*180+62)));g.font='600 20px Geist, sans-serif';g.fillText('416100520-3',180,900);});
+ slab(osd,3.6,.16,9.4,osdTex,'#174a2d',0,0,0);
+ OSDB.forEach((row,r)=>row.forEach((t,c)=>{const x=-1.8+(190+c*100)/100,z=-4.7+(180+r*180)/100;const isMenu=t==='MENU';const g=isMenu?grp(osd,'osdBtn','MENU button',x,.16,z):grp(osd,null,t+' button',x,.16,z);bx(g,.62,.32,.62,'#1b1b1c',0,0,0,{r:.5});cy(g,.19,.22,isMenu?'#3a3a3c':'#2c2c2e',0,.32,0,{r:.4});}));
+ {const g=anchor(osd,'osdSock',-1.85,.16,-3.6,[-1,0,0]);bx(g,.62,.55,1.75,'#f1ede4',.31,0,0,{r:.45});bx(g,.04,.36,1.6,'#2b2b2b',0,.08,0,{edges:false});}
+ /* WAGO 221-413: clear housing, orange levers that open while wiring */
+ const wagoMat=new T3.MeshStandardMaterial({color:lin('#e6ecec'),transparent:true,opacity:.42,roughness:.12,metalness:0,depthWrite:false});
+ const WAGOS=[];
+ {const pg=grp(rig,'posts','Board supports · adhesive, 8 mm');const pm=mat('#ecebe6',.55,.02);const post=(x,z)=>{const m=new T3.Mesh(new T3.CylinderGeometry(.15,.2,.85,10),pm);m.position.set(x,.425,z);m.castShadow=true;pg.add(m);};
+  for(const [sx,sy] of [[24,24],[516,24],[24,396],[516,180]]){post(-4+(sx-270)*16/540,(sy-210)*16/540);}
+  for(const [dx,dz] of [[-1.45,-4.3],[1.45,-4.3],[-1.45,4.3],[1.45,4.3]])post(11.4+dx,2.6+dz);}
+ const wago=(name,x,label,stepId)=>{const w=grp(rig,name,label,x,.3,-4.6);const b=new T3.Mesh(new T3.BoxGeometry(2.0,1.3,1.9),wagoMat);b.position.y=.65;w.add(b);b.add(new T3.LineSegments(new T3.EdgesGeometry(b.geometry),edgeMat));const levers=[];for(const k of [0,1,2]){const xk=-.62+k*.62;bx(w,.3,.5,1.2,'#b7bcc0',xk,.25,-.25,{m:.8,r:.3,edges:false});cy(w,.18,.04,'#0d0d0d',xk,.53,.955,{rx:Math.PI/2,seg:14});const lv=new T3.Group();lv.position.set(xk,1.3,-.9);w.add(lv);bx(lv,.5,.22,1.75,'#ff7a1a',0,0,.86,{r:.45});levers.push(lv);anchor(w,name+'h'+k,xk,.55,.95,[0,0,1]);}WAGOS.push({levers,stepId});return w;};
+ wago('w1',8.6,'WAGO 1 · +24 V','w1');wago('w2',11.8,'WAGO 2 · GND','w2');
+ anchor(rig,'blJct',6.4,.6,1.4,[1,0,0]);
+ for(const [n,x,z] of [['ldA+',6,6.4],['ldA-',6.9,6.6],['ldB+',12.4,6.2],['ldB-',13.2,6.4],['blLoose',13.4,-6.5],['lvLoose',-12.5,-5.6]])anchor(rig,n,x,.42,z,n==='lvLoose'?[0,0,-1]:n==='blLoose'?[0,0,-1]:[1,0,0]);
+ REG.osdMid=grp(rig,'osdMid',null,6,.4,3);grp(mg,'sideExit',null,31.5,6,6);
+ const scrLight=new T3.PointLight(0xffe2c8,0,260,2);scrLight.position.set(0,-45,48);mg.add(scrLight);REG.lvMid=grp(mg,'lvMid',null,-8,5,-10);
+
+ /* ---------------- floor items ---------------- */
+ const mwTex=ctex(660,272,(g,w,h)=>{g.fillStyle='#2b2c2f';g.fillRect(0,0,w,h);g.fillStyle='#e9e6de';g.fillRect(150,40,360,190);g.fillStyle='#1a1a1a';g.textAlign='center';g.font='700 36px Geist, sans-serif';g.fillText('MEAN WELL',330,96);g.font='600 26px Geist, sans-serif';g.fillText('GST160A24-R7B',330,142);g.font='22px Geist, sans-serif';g.fillText('24V ⎓ 6.67A · 160W',330,186);});
+ const mw=grp(scene,'mw','Mean Well GST160A24 · 24 V 6.67 A',57,0,16);slab(mw,16.5,3.6,6.8,mwTex,'#2b2c2f',0,0,0);bx(mw,.3,1.6,2.4,'#111',8.3,1,0,{edges:false});
+ REG.mwLed=cy(mw,.28,.2,'#1a3a24',-7,3.6,2.4);
+ anchor(mw,'mwOut',-8.4,1.6,0,[-1,0,0]);
+ const adp=grp(scene,'adapter','R7BF adapter',43,0,12.5);cy(adp,1.3,2.4,'#202124',0,1.3,0,{rz:Math.PI/2});cy(adp,.55,1.6,'#2a2a2c',-2,1.3,0,{rz:Math.PI/2});anchor(adp,'adIn',1.3,1.3,0,[1,0,0]);anchor(adp,'adOut',-2.8,1.3,0,[-1,0,0]);
+ const pig=grp(scene,'pigtail','Barrel pigtail',38.6,0,12.2);cy(pig,.75,3,'#18191a',0,.75,0,{rz:Math.PI/2});anchor(pig,'pgOut',-1.6,.75,0,[-1,0,0]);
+ anchor(scene,'pgLoose+',33,.45,8.2,[1,0,0]);anchor(scene,'pgLoose-',33,.45,10,[1,0,0]);
+ const meter=grp(scene,'meter','Multimeter',34,0,2);bx(meter,7.5,2.2,12,'#e8c93a',0,0,0,{r:.6});bx(meter,5.5,.1,3.2,'#1d2a20',0,2.2,-3.4,{edges:false});cy(meter,1.6,.5,'#222',0,2.2,1.5);
+ const mac=grp(scene,'mac','Mac mini',46,0,40);bx(mac,19.7,3.6,19.7,'#cfd2d4',0,0,0,{r:.35,m:.65});anchor(mac,'macOut',0,1.6,-9.9,[0,0,-1]);anchor(mac,'macUsb1',-5.5,1.6,-9.9,[0,0,-1]);anchor(mac,'macUsb2',5.5,1.6,-9.9,[0,0,-1]);
+  /* Phase 2: Opal C1 on the top edge (with a card wedge), ReSpeaker on a side table */
+ const opal=grp(mg,'opal','Opal C1 camera',-2,3.6,-71.2);opal.quaternion.setFromRotationMatrix(new T3.Matrix4().makeBasis(V(-1,0,0),V(0,0,-1),V(0,-1,0)));
+ bx(opal,6.4,.6,4.2,'#c8a679',0,0,-.2,{r:.95});bx(opal,6.8,4,3.8,'#141516',0,.6,0,{r:.35,m:.2});
+ cy(opal,1.7,.12,'#2c2d30',0,2.55,1.96,{rx:Math.PI/2,m:.5});cy(opal,1.15,.5,'#060607',0,2.35,2.05,{rx:Math.PI/2,r:.15,m:.7});
+ anchor(opal,'opalUsbA',0,2.6,-1.95,[0,0,-1]);
+ const table=grp(scene,'table','Side table',50,0,62);bx(table,34,2.4,30,'#b9946a',0,70,0,{r:.8});for(const [x,z] of [[-15,-13],[15,-13],[-15,13],[15,13]])bx(table,2.4,70,2.4,'#9c7a52',x,0,z,{r:.8});
+ const resp=grp(scene,'resp','ReSpeaker XVF3800',50,72.4,60);cy(resp,4.9,1.9,'#18191b',0,0,0,{r:.4,m:.2,seg:40});
+ const ring=new T3.Mesh(new T3.TorusGeometry(4.1,.22,10,60),new T3.MeshStandardMaterial({color:lin('#2a2b2e'),emissive:0x000000,roughness:.4}));ring.rotation.x=-Math.PI/2;ring.userData.noHi=true;ring.position.y=1.95;resp.add(ring);REG.respRing=ring;
+ anchor(resp,'respUsbA',-4.9,.9,0,[-1,0,0]);
+ const wall=new T3.Mesh(new T3.PlaneGeometry(400,240),new T3.MeshStandardMaterial({color:0xffffff,roughness:.95}));wall.position.set(0,120,112);wall.rotation.y=Math.PI;wall.receiveShadow=true;scene.add(wall);REG.wall=wall;
+
+ /* ---------------- animated endpoints + live cables ---------------- */
+ const tmpV=V(0,0,0),tmpQ=new T3.Quaternion();
+ const wpos=n=>REG[n].getWorldPosition(V(0,0,0));
+ const wdir=n=>(REG[n].userData.dir||V(0,0,1)).clone().applyQuaternion(REG[n].getWorldQuaternion(tmpQ)).normalize();
+ const EPS=[];
+ function plugMesh(type){const g=new T3.Group();const A=(w,hh,d,c,x,y,z,o={})=>bx(g,w,hh,d,c,x,y-hh/2,z,o);
+  if(type==='fi'){A(1.0,.42,3.0,'#d9d2bf',.6,.24,0,{r:.5});A(1.0,.05,3.0,SILV,.6,.47,0,{m:.85,r:.3});A(.42,.34,.22,SILV,.32,.24,1.6,{m:.85,r:.3});A(.42,.34,.22,SILV,.32,.24,-1.6,{m:.85,r:.3});}
+  else if(type==='mf'){A(1.2,.85,1.0,'#1a1a1b',.65,.47,0,{r:.5});A(.55,.18,.45,'#1a1a1b',.55,.98,0);}
+  else if(type==='jst'){A(.9,.5,1.3,'#f3efe4',.55,.28,0,{r:.5});}
+  else if(type==='jst12'){A(.9,.48,1.7,'#f3efe4',.55,.28,0,{r:.5});}
+  else if(type==='led14'){A(1.0,.7,3.3,'#f3efe4',.55,.32,0,{r:.5});A(.5,.22,.9,'#f3efe4',.5,.74,0);}
+  else if(type==='hdmi'){A(1.2,.42,1.45,SILV,.35,.3,0,{m:.85,r:.3});A(2.2,.9,2.1,'#151515',1.95,.3,0,{r:.5});}
+  else if(type==='usbc'){A(.6,.28,.85,SILV,.3,0,0,{m:.85,r:.3});A(1.4,.55,1.1,'#d4d4d4',1.25,0,0);}
+  else if(type==='tip'){cy(g,.08,1.1,'#c8873a',-.55,-.55,0,{rz:Math.PI/2,m:.7,r:.35});A(.42,.21,.21,'#222',.2,0,0,{edges:false});}
+  return g;}
+ function ep(name,bind,opt={}){const e={name,bind,pos:V(0,0,0),dir:V(0,0,1),enter:opt.enter||[0,4,0],from:opt.from??0,mesh:null,pm:null,init:false};if(opt.plug){const g=grp(scene,name,opt.label);const pm=plugMesh(opt.plug);g.add(pm);e.mesh=g;e.pm=pm;}EPS.push(e);REG[name]=REG[name]||{};return e;}
+ const CAB=[];
+ const stripeTex=ctex(64,8,g=>{for(let i=0;i<16;i++){g.fillStyle=i%2?'#7f8388':'#b3b6ba';g.fillRect(i*4,0,4,8);}});stripeTex.wrapS=stripeTex.wrapT=T3.RepeatWrapping;
+ function cable(name,label,col,r,a,b,mids,opt={}){const g=grp(scene,name,label);const kind=opt.kind||'tube';const cols=opt.cols||[col];const mats=cols.map(c=>{const m=mat(c,.5,.05);if(kind==='ribbon'){m.side=T3.DoubleSide;if(opt.tex)m.map=opt.tex;}return m;});g.userData.mats=mats;const c={name,g,r,a,b,mids,kind,mats,w:opt.w||1,sp:opt.sp||.3,last:'',from:opt.from??0,to:opt.to??99};CAB.push(c);return c;}
+ const step=()=>st.i;
+ const bindAt=(e,i)=>typeof e.bind==='function'?e.bind(i):e.bind;
+ const lift=(a,b,h)=>{const m=a.clone().lerp(b,.5);m.y+=h;return m;};
+ const defMid=(A,B)=>{const a=A.pos.clone().addScaledVector(A.dir,1.6),b=B.pos.clone().addScaledVector(B.dir,1.6);return [a,lift(a,b,1+a.distanceTo(b)*.06),b];};
+ const L2W=pts=>pts.map(p=>mg.localToWorld(V(...p)));
+ const sideMid=(A,B)=>{if(step()<N.place)return defMid(A,B);const a=A.pos.clone().addScaledVector(A.dir,1.6),b=B.pos.clone().addScaledVector(B.dir,1.6),sx=wpos('sideExit');return [a,lift(a,sx,1.5),sx,lift(sx,b,1),b];};
+ /* old video cable: FI-RE51 plug with latch tabs + blue/white twisted pairs */
+ const oLv=ep('oldLvPlug',i=>i>=N.unLv?'oldLvAside':'tconIn',{plug:'fi',label:'Old video plug (metal tabs at both ends)'});anchor(mg,'oldLvAside',-6.5,5.0,-29,[1,0,0]);
+ cable('oldLvCable','Old video cable (twisted pairs)','#2b5aa8',.11,oLv,null,(A)=>[A.pos.clone().addScaledVector(A.dir,1.6),...L2W([[-10.8,5.3,-24],[-12.4,5.2,-38],[-12.6,5.0,-52.8],[-12,5.2,-60],[-9.6,5.2,-66]])],{kind:'bundle',cols:['#2b5aa8','#e9e9e6','#2b5aa8','#e9e9e6','#2b5aa8','#e9e9e6','#1a1a1a','#1a1a1a'],sp:.24});(REG.oldLvCable&&REG.oldLvCable.userData.mats||[]).forEach(m=>m.userData.keep=1);
+ /* old backlight cable: white plug + tan foil ribbon */
+ const oBl=ep('oldBlPlug',i=>i>=N.unBl?'oldBlAside':'ledIn',{plug:'led14',label:'Old backlight plug'});anchor(mg,'oldBlAside',-4.5,4.85,-7.6,[-1,0,0]);
+ cable('oldBlCable','Old backlight cable (tan foil)','#b9a07a',.5,oBl,null,(A)=>[A.pos.clone().addScaledVector(A.dir,1.8),...L2W([[-6,4.62,1.5],[-9.4,4.62,3.6],[-10.6,4.62,-6],[-10.8,4.7,-44],[-10.8,4.8,-52.8],[-9.2,5.0,-60],[-7.4,5.0,-64.6]])],{kind:'ribbon',w:1.6});
+ /* OSD cable: two white plugs, flat grey ribbon */
+ const oA=ep('osdPlugA','CNC1',{plug:'jst12',from:N.osd,enter:[2,4,0]}),oB=ep('osdPlugB','osdSock',{plug:'jst12',from:N.osd,enter:[-1,4,0]});
+ cable('osdCable','OSD cable 426122200-3','#ffffff',.18,oA,oB,null,{from:N.osd,kind:'ribbon',w:1.1,tex:stripeTex});
+ /* power-in cable: black Micro-Fit plug + red/black leads with bare ends */
+ const pP=ep('pwrPlug','PP2',{plug:'mf',from:N.pp2,enter:[0,3,3],label:'Power-in plug (Micro-Fit)'});
+ const aP=ep('ldAp',i=>i>=N.w1?'w1h1':'ldA+',{plug:'tip',from:N.pp2,enter:[0,3,3],label:'ALT + (red)'}),aN=ep('ldAn',i=>i>=N.w2?'w2h1':'ldA-',{plug:'tip',from:N.pp2,enter:[0,3,3],label:'ALT − (black)'});
+ cable('pwrCable','Power-in cable 426013600-3 (+)','#d0302a',.16,pP,aP,null,{from:N.pp2});cable('pwrCableN','Power-in cable 426013600-3 (−)','#1a1a1a',.16,pP,aN,null,{from:N.pp2});
+ /* backlight cable: small white plug (CNB1), junction, wide white panel plug, red/black power leads */
+ const bP=ep('blPlugA','CNB1',{plug:'jst',from:N.cnb1,enter:[3,3,0],label:'Backlight cable · CNB1 plug'});
+ const bJ=ep('blJ','blJct',{from:N.cnb1,enter:[3,3,0]});
+ const bPan=ep('blPlug',i=>i>=N.blPanel?'ledIn':'blLoose',{plug:'led14',from:N.cnb1,enter:[3,3,0],label:'Backlight cable · panel plug'});
+ const bLp=ep('ldBp',i=>i>=N.w1?'w1h2':'ldB+',{plug:'tip',from:N.cnb1,enter:[3,3,0],label:'BL + (red)'}),bLn=ep('ldBn',i=>i>=N.w2?'w2h2':'ldB-',{plug:'tip',from:N.cnb1,enter:[3,3,0],label:'BL − (black)'});
+ cable('blCable','Backlight cable 426068900-3','#eeeae0',.09,bP,bJ,null,{from:N.cnb1,kind:'bundle',cols:['#eeeae0','#d0302a','#eeeae0','#eeeae0','#eeeae0'],sp:.19});
+ cable('blCable2','Backlight cable 426068900-3','#eeeae0',.09,bJ,bPan,null,{from:N.cnb1,kind:'bundle',cols:['#d0302a','#d0302a','#eeeae0','#eeeae0','#eeeae0','#eeeae0','#d0302a','#eeeae0'],sp:.19});
+ cable('blLp','Backlight + lead','#d0302a',.16,bJ,bLp,null,{from:N.cnb1});cable('blLn','Backlight − lead','#1a1a1a',.16,bJ,bLn,null,{from:N.cnb1});
+ /* Mean Well chain */
+ const mO=ep('mwO','mwOut',{}),aI=ep('adI','adIn',{from:N.chain}),aO=ep('adO','adOut',{from:N.chain}),pO=ep('pgO','pgOut',{from:N.chain});
+ cable('dcCord','Mean Well DC cord','#1f2023',.36,mO,aI,null,{from:N.chain});
+ const gP=ep('pgP',i=>i>=N.w1?'w1h0':'pgLoose+',{plug:'tip',from:N.chain,enter:[0,5,0],label:'PSU + (red)'}),gN=ep('pgN',i=>i>=N.w2?'w2h0':'pgLoose-',{plug:'tip',from:N.chain,enter:[0,5,0],label:'PSU − (black)'});
+ cable('pigLeads','Pigtail + lead','#d0302a',.2,pO,gP,sideMid,{from:N.chain});cable('pigLeadsN','Pigtail − lead','#1a1a1a',.2,pO,gN,sideMid,{from:N.chain});
+ /* meter probes */
+ const mpA=ep('mpA','pgLoose+',{from:N.meter}),mpB=ep('mpB','pgLoose-',{from:N.meter});
+ anchor(meter,'mJ1',-1.6,2.2,5.5,[0,1,0]);anchor(meter,'mJ2',1.6,2.2,5.5,[0,1,0]);
+ const mj1=ep('mj1','mJ1',{from:N.meter}),mj2=ep('mj2','mJ2',{from:N.meter});
+ cable('probeR','Red probe','#d0302a',.16,mj1,mpA,null,{from:N.meter,to:N.meter});cable('probeK','Black probe','#1a1a1a',.16,mj2,mpB,null,{from:N.meter,to:N.meter});
+ /* LVDS: FI-RE51 plugs both ends, flat striped ribbon */
+ const lA=ep('lvA','J3',{plug:'fi',from:N.lvAlt,enter:[-3,3,0],label:'LVDS plug · J3 end'}),lB=ep('lvB',i=>i>=N.lvTcon?'tconIn':'lvLoose',{plug:'fi',from:N.lvAlt,enter:[-3,3,0],label:'LVDS plug · panel end'});
+ cable('lvdsCable','LVDS cable 427493700-3','#e6e8ea',.5,lA,lB,null,{from:N.lvAlt,kind:'ribbon',w:2.4,tex:stripeTex});
+ /* HDMI */
+ const hA=ep('hdA','P3',{plug:'hdmi',from:N.mac,enter:[0,3,4],label:'HDMI plug'}),hB=ep('hdB','macOut',{from:N.mac});
+ cable('hdmi','HDMI cable','#18191a',.38,hA,hB,sideMid,{from:N.mac});
+ /* Phase 2 USB cables */
+ const opU=ep('opU','opalUsbA',{plug:'usbc',from:N.opalUsb,enter:[0,0,-4]}),mU1=ep('mU1','macUsb1',{plug:'usbc',from:N.opalUsb,enter:[0,4,-3]});
+ cable('opalCable','Opal USB-C cable','#1b1c1e',.25,opU,mU1,(A,B)=>{const a=A.pos.clone().addScaledVector(A.dir,1.6),b=B.pos.clone().addScaledVector(B.dir,1.6),sx=wpos('sideExit');return [a,...L2W([[-2,10.5,-66],[8,10.5,-40],[24,10,-6]]),sx,lift(sx,b,1),b];},{from:N.opalUsb});
+ const rU=ep('rU','respUsbA',{plug:'usbc',from:N.respUsb,enter:[-4,2,0]}),mU2=ep('mU2','macUsb2',{plug:'usbc',from:N.respUsb,enter:[0,4,-3]});
+ cable('respCable','ReSpeaker USB-C cable','#d9d9d6',.22,rU,mU2,null,{from:N.respUsb});
+ /* cables that end at a fixed tail (old cables) get b = null: mids returns full tail */
+ function cablePts(c){if(!c.b){return [c.a.pos.clone(),...c.mids(c.a)];}if(c.mids)return [c.a.pos.clone(),...c.mids(c.a,c.b),c.b.pos.clone()];return [c.a.pos.clone(),...defMid(c.a,c.b),c.b.pos.clone()];}
+ const UPV=V(0,1,0);
+ const sideAt=(cv,t)=>{const sd=V(0,0,0).crossVectors(cv.getTangent(t),UPV);if(sd.lengthSq()<1e-4)sd.set(1,0,0);return sd.normalize();};
+ function updCables(){for(const c of CAB){if(!c.g.visible)continue;const pts=cablePts(c);let key='';for(const p of pts)key+=p.x.toFixed(2)+p.y.toFixed(2)+p.z.toFixed(2);if(key===c.last)continue;c.last=key;const cv=new T3.CatmullRomCurve3(pts,false,'centripetal');
+  for(const ch of c.g.children.slice()){c.g.remove(ch);ch.geometry.dispose();}
+  const seg=Math.max(40,pts.length*18);const addM=(geo,m)=>{const mesh=new T3.Mesh(geo,m);mesh.castShadow=true;mesh.receiveShadow=true;c.g.add(mesh);};
+  if(c.kind==='ribbon'){const pos=[],uv=[],idx=[];const L=cv.getLength();for(let i=0;i<=seg;i++){const t=i/seg,p=cv.getPoint(t),sd=sideAt(cv,t).multiplyScalar(c.w/2);pos.push(p.x-sd.x,p.y-sd.y,p.z-sd.z,p.x+sd.x,p.y+sd.y,p.z+sd.z);uv.push(0,t*L/4,1,t*L/4);if(i<seg){const k=i*2;idx.push(k,k+1,k+2,k+1,k+3,k+2);}}const geo=new T3.BufferGeometry();geo.setAttribute('position',new T3.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new T3.Float32BufferAttribute(uv,2));geo.setIndex(idx);geo.computeVertexNormals();addM(geo,c.mats[0]);}
+  else if(c.kind==='bundle'){const n=c.mats.length,ns=Math.round(seg/2);const base=[];for(let i=0;i<=ns;i++){const t=i/ns;base.push([cv.getPoint(t),sideAt(cv,t)]);}for(let j=0;j<n;j++){const off=(j-(n-1)/2)*c.sp;addM(new T3.TubeGeometry(new T3.CatmullRomCurve3(base.map(([p,sd])=>p.clone().addScaledVector(sd,off))),seg,c.r,6,false),c.mats[j]);}}
+  else addM(new T3.TubeGeometry(cv,seg,c.r,8,false),c.mats[0]);}}
+ const epVisible=e=>step()>=e.from;
+
+ /* ---------------- highlight / visibility ---------------- */
+ const ACT=lin('#ff5a1f'),STOP=lin('#df2f28');
+ let hiMats=[],hiCab=[],stopMats=[],swapped=[];const actEdge=new T3.LineBasicMaterial({color:0xff5a1f,transparent:true,opacity:1}),stopEdge=new T3.LineBasicMaterial({color:0xdf2f28,transparent:true,opacity:1});
+ const meshesOf=n=>{const o=REG[n];const out=[];if(!o||!o.traverse)return out;o.traverse(m=>{if(m.isMesh&&m.material&&m.material.emissive)out.push(m.material);});return out;};
+ const nameFix=n=>({pwrCable:['pwrCable','pwrCableN','pwrPlug'],blCable:['blCable','blCable2','blLp','blLn','blPlugA','blPlug'],pigLeads:['pigLeads','pigLeadsN'],osdCable:['osdCable','osdPlugA','osdPlugB'],lvdsCable:['lvdsCable','lvA','lvB'],hdmi:['hdmi','hdA'],opalUsb:['opalCable','opU','mU1'],respUsb:['respCable','rU','mU2'],oldLvPlug:['oldLvPlug','oldLvCable'],oldBlPlug:['oldBlPlug','oldBlCable'],meter:['meter','probeR','probeK']}[n]||[n]);
+ let focusName=null;
+ function applyHi(){for(const m of hiMats.concat(stopMats,hiCab)){m.emissive.setRGB(0,0,0);m.emissiveIntensity=1;}for(const l of swapped)l.material=edgeMat;hiMats=[];hiCab=[];stopMats=[];swapped=[];const s=S[step()];const hi=(s.hi||[]).slice();if(focusName)hi.push(focusName);const collect=(names,arr,em,cab)=>{for(const n of names)for(const k of nameFix(n)){const o=REG[k];if(!o||!o.traverse)continue;if(o.userData.mats)(cab||arr).push(...o.userData.mats);o.traverse(x=>{if(x.isMesh&&x.material&&x.material.emissive&&!x.userData.noHi&&!x.material.userData.keep)arr.push(x.material);if(x.isLineSegments&&x.material===edgeMat){x.material=em;swapped.push(x);}});}};collect(hi,hiMats,actEdge,hiCab);hiCab=[...new Set(hiCab)].filter(m=>!m.userData.keep);for(const m of hiCab)m.emissive.copy(ACT);collect((s.stop||[]).filter(n=>n!=='danger'),stopMats,stopEdge);hiMats=[...new Set(hiMats)];stopMats=[...new Set(stopMats)];for(const m of hiMats)m.emissive.copy(ACT);for(const m of stopMats)m.emissive.copy(STOP);}
+ function applyVis(){const i=step();for(const c of CAB)c.g.visible=i>=c.from&&i<=c.to;for(const e of EPS)if(e.mesh)e.mesh.visible=epVisible(e);REG.meter.visible=i===N.meter;REG.mac.visible=i>=N.mac;REG.adapter.visible=REG.pigtail.visible=i>=N.chain;REG.wall.visible=i>=N.stand;{const m=i>=N.place;REG.card.visible=!m;REG.posts.visible=m;REG.alt.position.y=m?.85:.3;REG.osd.position.y=m?.85:.3;REG.w1.position.y=REG.w2.position.y=m?.05:.3;}REG.opal.visible=REG.resp.visible=REG.table.visible=i>=N.p2parts;}
+
+ /* ---------------- screen drawing ---------------- */
+ let scrState='';
+ function drawScreen(state){if(state===scrState)return;scrState=state;const W=420,H=1050,c=sctx;c.save();c.setTransform(1,0,0,1,0,0);c.fillStyle='#000';c.fillRect(0,0,W,H);c.translate(W,H);c.rotate(Math.PI);
+  const desk=(w,h,up)=>{const g=c.createLinearGradient(0,0,w,h);g.addColorStop(0,'#0d2a33');g.addColorStop(.55,'#1f5b5a');g.addColorStop(1,'#f08a4b');c.fillStyle=g;c.fillRect(0,0,w,h);c.fillStyle='rgba(255,255,255,.85)';c.fillRect(0,0,w,up?22:18);c.fillStyle='rgba(20,20,22,.78)';const ww=w*.62,wh=h*.42;c.fillRect(w*.19,h*.2,ww,wh);c.fillStyle='rgba(255,255,255,.12)';c.fillRect(w*.19,h*.2,ww,26);c.fillStyle='rgba(255,255,255,.55)';const dw=w*.5;c.fillRect((w-dw)/2,h-46,dw,32);};
+  if(state==='off'){}
+  else if(state==='side'||state==='menu'){c.save();c.translate(W,0);c.rotate(Math.PI/2);desk(H,W,false);c.restore();if(state==='menu'){c.fillStyle='rgba(10,10,12,.92)';c.fillRect(40,330,340,330);c.fillStyle='#fff';c.font='600 30px Geist, sans-serif';c.fillText('Picture Quality',66,385);c.font='24px Geist, sans-serif';[['Brightness','100'],['Invert','Off'],['Control','PWM'],['Frequency (Hz)','200']].forEach(([a,b],k)=>{const y=450+k*52;if(k>1){c.fillStyle='rgba(255,90,31,.25)';c.fillRect(54,y-34,312,46);}c.fillStyle=k>1?'#ff8a5a':'#ddd';c.fillText(a,66,y);c.textAlign='right';c.fillText(b,354,y);c.textAlign='left';});}}
+  else if(state==='up'){desk(W,H,true);}
+  else if(state==='cam'||state==='mic'){desk(W,H,true);c.fillStyle='rgba(16,16,18,.94)';const x0=40,y0=250,ww=340,hh=state==='cam'?470:300;c.fillRect(x0,y0,ww,hh);c.fillStyle='rgba(255,255,255,.12)';c.fillRect(x0,y0,ww,40);c.fillStyle='#eee';c.font='600 22px Geist, sans-serif';c.fillText(state==='cam'?'Photo Booth · Opal C1':'Sound · Input',x0+16,y0+28);
+   if(state==='cam'){const g=c.createLinearGradient(0,y0+40,0,y0+hh);g.addColorStop(0,'#3a4a55');g.addColorStop(1,'#1d2329');c.fillStyle=g;c.fillRect(x0+12,y0+52,ww-24,hh-64);c.fillStyle='#c9b3a0';c.beginPath();c.arc(W/2,y0+190,44,0,Math.PI*2);c.fill();c.fillStyle='#55606a';c.beginPath();c.ellipse(W/2,y0+hh-12,120,110,0,Math.PI,0);c.fill();c.fillStyle='#c9b3a0';c.beginPath();c.ellipse(W/2+118,y0+262,16,28,-.3,0,Math.PI*2);c.fill();c.strokeStyle='#ff5a1f';c.lineWidth=4;c.strokeRect(W/2+92,y0+224,52,78);}
+   else{c.fillStyle='#ddd';c.font='20px Geist, sans-serif';c.fillText('reSpeaker XVF3800',x0+20,y0+90);c.fillText('Input level',x0+20,y0+170);for(let k=0;k<14;k++){c.fillStyle=k<9?'#ff6d38':'rgba(255,255,255,.18)';c.fillRect(x0+20+k*21,y0+192,15,34);}c.fillStyle='rgba(255,90,31,.25)';c.fillRect(x0+12,y0+62,ww-24,40);}}
+  else if(state==='white'){c.fillStyle='#f6f4ef';c.fillRect(0,0,W,H);c.strokeStyle='#ff5a1f';c.lineWidth=10;c.beginPath();c.arc(W/2,H/2,90,-Math.PI/2,Math.PI*1.2);c.stroke();c.fillStyle='#222';c.font='600 46px Geist, sans-serif';c.textAlign='center';c.fillText('30:00',W/2,H/2+16);}
+  c.restore();screenTex.needsUpdate=true;}
+
+ /* ---------------- theme ---------------- */
+ function theme(){const cs=getComputedStyle(document.documentElement);const bg=cs.getPropertyValue('--bg').trim()||'#e9e8e4';const ink=cs.getPropertyValue('--ink').trim()||'#141414';const tmp=document.createElement('i');tmp.style.color=bg;document.body.appendChild(tmp);const bgc=getComputedStyle(tmp).color;tmp.style.color=ink;const inkc=getComputedStyle(tmp).color;tmp.remove();const B=new T3.Color(bgc),I=new T3.Color(inkc);renderer.setClearColor(B);const BL=B.clone().convertSRGBToLinear();floorMat.color.copy(BL);scene.fog.color.copy(BL);wall.material.color.copy(BL).multiplyScalar(1.04);edgeMat.color.copy(I);const dark=B.r<.3;edgeMat.opacity=dark?.18:.22;grid.material.color.copy(I);grid.material.opacity=dark?.06:.07;hemi.intensity=dark?.5:.62;}
+ theme();new MutationObserver(theme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme: dark)').addEventListener('change',theme);
+
+ /* ---------------- camera ---------------- */
+ let following=false,camSpec=null;
+ controls.addEventListener('start',()=>{following=false;});
+ function camTarget(){let c=camSpec;if(!c)return null;const t=Array.isArray(c.t)?V(...c.t):wpos(c.t);const az=c.az*Math.PI/180,el=c.el*Math.PI/180;const fitK=c.d>=90&&!c.fit?Math.max(1,1.35/Math.max(.3,camera.aspect)):1;c=Object.assign({},c,{d:c.d*fitK});return [t,t.clone().add(V(Math.cos(el)*Math.sin(az)*c.d,Math.sin(el)*c.d,Math.cos(el)*Math.cos(az)*c.d))];}
+ function focus(name){if(!name||!REG[name]||!REG[name].isObject3D)return;focusName=name;applyHi();const b=new T3.Box3().setFromObject(REG[name]);const sp=b.getBoundingSphere(new T3.Sphere());const off=camera.position.clone().sub(controls.target).normalize();camSpec={t:[sp.center.x,sp.center.y,sp.center.z],az:Math.atan2(off.x,off.z)*180/Math.PI,el:Math.max(25,Math.asin(off.y)*180/Math.PI),d:Math.max(14,sp.radius*3.4)};following=true;clearTimeout(focus.t);focus.t=setTimeout(()=>{focusName=null;applyHi();},3500);}
+
+ /* ---------------- labels / hover ---------------- */
+ const tags=$('#tags'),leads=$('#leads'),tip=$('#tip');let tagEls=[];
+ function buildTags(){tags.innerHTML='';leads.innerHTML='';tagEls=(S[step()].labels||[]).map(([n,t,k,dx=24,dy=-36])=>{const d=document.createElement('div');d.className='tag '+(k||'info');d.textContent=t;tags.appendChild(d);const l=document.createElementNS('http://www.w3.org/2000/svg','line');l.setAttribute('stroke',k==='stop'?'var(--stop)':k==='act'?'var(--act)':'var(--soft)');l.setAttribute('stroke-width','1.5');const dot=document.createElementNS('http://www.w3.org/2000/svg','circle');dot.setAttribute('r','4');dot.setAttribute('fill',k==='stop'?'var(--stop)':k==='act'?'var(--act)':'var(--ink)');leads.appendChild(l);leads.appendChild(dot);return {n,d,l,dot,dx,dy};});}
+ function placeTags(){const w=view.clientWidth,h=view.clientHeight;for(const t of tagEls){const o=REG[t.n];let p;if(o&&o.isObject3D){const b=new T3.Box3().setFromObject(o);p=b.isEmpty()?o.getWorldPosition(V(0,0,0)):b.getCenter(V(0,0,0));if(!b.isEmpty())p.y=b.max.y;}else p=V(0,-999,0);const q=p.clone().project(camera);const vis=showLabels&&q.z<1&&q.z>-1&&Math.abs(q.x)<1.1&&Math.abs(q.y)<1.1&&o&&o.visible!==false;const x=(q.x+1)/2*w,y=(1-q.y)/2*h;t.d.style.display=t.l.style.display=t.dot.style.display=vis?'':'none';if(!vis)continue;let lx=x+t.dx,ly=y+t.dy;const tw=t.d.offsetWidth,th=t.d.offsetHeight;if(t.dx<0)lx-=tw;lx=Math.max(8,Math.min(w-tw-8,lx));ly=Math.max(60,Math.min(h-th-70,ly));t.d.style.left=lx+'px';t.d.style.top=ly+'px';const ax=t.dx<0?lx+tw:lx,ay=ly+th/2;t.l.setAttribute('x1',x);t.l.setAttribute('y1',y);t.l.setAttribute('x2',ax);t.l.setAttribute('y2',ay);t.dot.setAttribute('cx',x);t.dot.setAttribute('cy',y);}}
+ const ray=new T3.Raycaster(),mouse=new T3.Vector2();let lastHover=0;
+ renderer.domElement.addEventListener('pointermove',e=>{const now=performance.now();if(now-lastHover<60)return;lastHover=now;const r=renderer.domElement.getBoundingClientRect();mouse.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(mouse,camera);const hits=ray.intersectObjects(scene.children,true);let label=null;for(const h of hits){let o=h.object;if(o===floor||o.type==='LineSegments'||o===grid||!o.visible)continue;while(o&&!o.userData.label)o=o.parent;if(o){label=o.userData.label;break;}if(h.object.material&&h.object.material.transparent&&h.object.material.opacity<.2)continue;break;}if(label){tip.textContent=label;tip.style.left=(e.clientX-r.left+14)+'px';tip.style.top=(e.clientY-r.top+14)+'px';tip.style.opacity=1;}else tip.style.opacity=0;});
+ renderer.domElement.addEventListener('pointerleave',()=>tip.style.opacity=0);
+
+ /* ---------------- step change + replay ---------------- */
+ let rigFrom=null,rigT=1,pivotFrom=0,pivotT=1,stepStart=performance.now();const STAND=102*Math.PI/180;
+ function setStep(i,replay){
+  const s=S[i];camSpec=s.cam;following=true;stepStart=performance.now();focusName=null;applyVis();applyHi();buildTags();
+  const wantRig=i>=N.place?mirrorPos:benchPos;if(!rig.position.equals(wantRig)||replay){rigFrom=replay&&i===N.place?benchPos.clone():rig.position.clone();rigT=0;}
+  const wantP=i>=N.stand?STAND:0;if(Math.abs(pivot.rotation.x-wantP)>1e-4||(replay&&i===N.stand)){pivotFrom=replay&&i===N.stand?0:pivot.rotation.x;pivotT=0;}
+  for(const e of EPS){if(!epVisible(e)){e.init=false;continue;}const prevBind=i>0?bindAt(e,i-1):null;const cur=bindAt(e,i);if(!e.init||(replay&&(e.from===i))){e.pos.copy(wpos(cur)).add(V(...e.enter));e.dir.copy(wdir(cur));e.init=true;}else if(replay&&prevBind&&prevBind!==cur){e.pos.copy(wpos(prevBind));}}
+  drawScreen(i===N.opalTest?'cam':i===N.respTest?'mic':i>=N.p2parts?'up':i>=N.test?'white':i>=N.rotate?'up':i>=N.osdMenu?'menu':i>=N.power?'side':'off');
+ }
+ /* initial: put everything at rest for the starting step */
+ function settle(i){rig.position.copy(i>=N.place?mirrorPos:benchPos);pivot.rotation.x=i>=N.stand?STAND:0;scene.updateMatrixWorld(true);for(const e of EPS){if(epVisible(e)){e.pos.copy(wpos(bindAt(e,i)));e.dir.copy(wdir(bindAt(e,i)));e.init=true;}}const ct=(camSpec=S[i].cam,camTarget());controls.target.copy(ct[0]);camera.position.copy(ct[1]);}
+
+ /* ---------------- loop ---------------- */
+ const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+ let last=performance.now();const scaleBar=$('#scaleBar'),readout=$('#readout');
+ function frame(now){
+  const dt=Math.min(.1,(now-last)/1000);last=now;const i=step();
+  if(rigT<1){rigT=Math.min(1,rigT+dt/2.2);const k=ease(rigT);const to=i>=N.place?mirrorPos:benchPos;rig.position.lerpVectors(rigFrom,to,k);rig.position.y+=Math.sin(Math.PI*k)*14;}
+  if(pivotT<1){pivotT=Math.min(1,pivotT+dt/3);pivot.rotation.x=pivotFrom+((i>=N.stand?STAND:0)-pivotFrom)*ease(pivotT);}
+  scene.updateMatrixWorld();
+  const kk=1-Math.exp(-dt*5);
+  for(const e of EPS){if(!epVisible(e))continue;const b=bindAt(e,i);const tp=wpos(b);e.pos.lerp(tp,kk);e.dir.lerp(wdir(b),kk).normalize();if(e.mesh){e.mesh.position.copy(e.pos);REG[b].getWorldQuaternion(e.mesh.quaternion);const d=REG[b].userData.dir||V(0,0,1);e.pm.rotation.y=Math.atan2(-d.z,d.x);}}
+  updCables();
+  if(following){const ct=camTarget();if(ct){const k=1-Math.exp(-dt*3.2);controls.target.lerp(ct[0],k);camera.position.lerp(ct[1],k);if(rigT>=1&&pivotT>=1&&controls.target.distanceTo(ct[0])<.05&&camera.position.distanceTo(ct[1])<.1)following=false;}}
+  const pulse=.55+.45*Math.sin(now/260);for(const m of hiMats)m.emissiveIntensity=.02+.08*pulse;for(const m of hiCab)m.emissiveIntensity=.12+.3*pulse;for(const m of stopMats)m.emissiveIntensity=.08+.25*pulse;actEdge.opacity=.55+.45*pulse;stopEdge.opacity=.55+.45*pulse;scrLight.intensity=i>=N.stand?(i>=N.test?.9:.6):0;
+  const sd=S[i].stop||[];dMat.opacity=sd.includes('danger')?.14+.14*pulse:.07;
+  const on=i>=N.power;REG.LED1m.material.emissive.set(on?0x22ff77:0x000000);REG.LED1m.material.emissiveIntensity=on?2:0;REG.LEDPm.material.emissive.set(on?0x22ff77:0x000000);REG.LEDPm.material.emissiveIntensity=on?2:0;for(const W of WAGOS){const open=i===N[W.stepId]&&now-stepStart<1900;for(const lv of W.levers){const tg=open?-1.1:0;lv.rotation.x+=(tg-lv.rotation.x)*Math.min(1,dt*7);}}REG.mwLed.material.emissive.set(on||i===N.meter?0x33ff88:0x000000);REG.mwLed.material.emissiveIntensity=2;
+  glow.material.opacity=i===N.power?.45+.15*pulse:0;screenMat.emissiveIntensity=i>=N.power?(i===N.test?1.1:.95):0;const rOn=i>=N.respUsb;REG.respRing.material.emissive.set(rOn?0x48e0ff:0x000000);REG.respRing.material.emissiveIntensity=rOn?(i===N.respTest?.9+.9*pulse:1.4):0;
+  controls.update();renderer.render(scene,camera);placeTags();
+  const off=camera.position.clone().sub(controls.target);const d=off.length();const az=(Math.atan2(off.x,off.z)*180/Math.PI+360)%360,el=Math.asin(off.y/d)*180/Math.PI;readout.textContent=`AZ ${String(Math.round(az)).padStart(3,'0')}°  EL ${String(Math.round(el)).padStart(2,'0')}°  ${Math.round(d)} cm`;
+  const right=V(1,0,0).applyQuaternion(camera.quaternion);const p1=controls.target.clone().project(camera),p2=controls.target.clone().addScaledVector(right,10).project(camera);const px=Math.abs(p2.x-p1.x)/2*view.clientWidth;scaleBar.style.width=Math.max(8,Math.min(260,px))+'px';
+  requestAnimationFrame(frame);
+ }
+ function resize(){const w=view.clientWidth,h=view.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/Math.max(1,h);camera.updateProjectionMatrix();}
+ new ResizeObserver(resize).observe(view);resize();
+ applyVis();settle(st.i);setStep(st.i);requestAnimationFrame(frame);
+ $('#tReplay').onclick=()=>setStep(st.i,true);
+ $('#tReset').onclick=()=>{camSpec=S[st.i].cam;following=true;};
+ /* panning: toggle, Space-drag, two-finger trackpad scroll */
+ let panMode=false,spaceDown=false;
+ const setLeft=()=>{const pan=panMode||spaceDown;controls.mouseButtons.LEFT=pan?T3.MOUSE.PAN:T3.MOUSE.ROTATE;controls.touches.ONE=panMode?T3.TOUCH.PAN:T3.TOUCH.ROTATE;view.classList.toggle('panning',pan);$('#tPan').classList.toggle('on',panMode);};
+ $('#tPan').onclick=()=>{panMode=!panMode;setLeft();};
+ addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat&&!e.target.closest('button,input,textarea')){spaceDown=true;setLeft();e.preventDefault();}});
+ addEventListener('keyup',e=>{if(e.code==='Space'){spaceDown=false;setLeft();}});
+ const panBy=(dx,dy)=>{const d=camera.position.distanceTo(controls.target);const k=d*Math.tan(camera.fov*Math.PI/360)*2/Math.max(1,view.clientHeight);const r=V(1,0,0).applyQuaternion(camera.quaternion),u=V(0,1,0).applyQuaternion(camera.quaternion);const off=r.multiplyScalar(dx*k).add(u.multiplyScalar(-dy*k));camera.position.add(off);controls.target.add(off);following=false;};
+ renderer.domElement.addEventListener('wheel',e=>{const mouseWheel=e.deltaMode!==0||(e.deltaX===0&&Math.abs(e.deltaY)>=50&&Number.isInteger(e.deltaY));if(e.ctrlKey||mouseWheel){following=false;return;}e.preventDefault();e.stopImmediatePropagation();panBy(e.deltaX,e.deltaY);},{capture:true,passive:false});
+ /* fit: frame the whole MIRROR plus everything on the floor, keeping the current angle */
+ $('#tFit').onclick=()=>{scene.updateMatrixWorld(true);const b=new T3.Box3();for(const x of [-29,29])for(const y of [.8,6.6])for(const z of [-71.5,71.5])b.expandByPoint(mg.localToWorld(V(x,y,z)));b.expandByObject(REG.card);for(const n of ['mw','mac'])if(REG[n].visible)b.expandByObject(REG[n]);const sp=b.getBoundingSphere(new T3.Sphere());const off=camera.position.clone().sub(controls.target).normalize();const fov=camera.fov*Math.PI/180;const fitH=sp.radius/Math.sin(fov/2),fitW=sp.radius/Math.sin(Math.atan(Math.tan(fov/2)*camera.aspect));const d=Math.max(fitH,fitW)*.92;camSpec={t:[sp.center.x,sp.center.y,sp.center.z],az:Math.atan2(off.x,off.z)*180/Math.PI,el:Math.asin(Math.max(-1,Math.min(1,off.y)))*180/Math.PI,d,fit:true};following=true;};
+ return {setStep:i=>setStep(i),focus};
+}
+{const m=/^#s(\d+)$/.exec(location.hash);if(m){const n=+m[1]-1;if(n>=0&&n<S.length)st.i=n;}}
+try{G=init3D();}catch(e){G=null;$('#nogl').style.display='grid';console.warn(e);}
+render();
+}
+</script>
+</body>
+</html>

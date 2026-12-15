@@ -1,0 +1,36 @@
+// Public wording for the Taste page. Same rules, same meaning, written for someone reading them cold:
+// no third person, no private shorthand, no client or family detail. The source rules (taste-public.mts)
+// stay as they are, so a later sync from Taste Protocol keeps these edits as long as the ids hold.
+// t replaces the rule, w replaces its note ('' removes the note).
+export default {
+  j01: { w: "A ticket, a reminder, the reset after a rush, a direction someone threw away. That overlooked part is usually where the idea is." },
+  j09: { t: "Prefer what nobody has seen a hundred times. If a fashionable treatment is doing all the work, it will date fast." },
+  j18: { w: "A kids' app gets bubbly branding from the thing the kid loves. A client tool takes the client's voice. Same care for both." },
+  i11: { t: "Once a mark is approved, it's locked. Change only what the feedback touches, like the small-size version." },
+  i13: { t: "When rounds of variations stop converging, stop polishing. Build a generator that gives distinct, ownable options to choose from." },
+  i14: { t: "Changing an approved mark's finish? The mark is the constant, the material is the variable. Always work from the real paths." },
+  y07: { t: "Pace density like a sequence: a wall of things, then one image, a quiet lockup, then a dense application." },
+  y08: { t: "Keep a short bench of working typefaces, then reopen the choice for every project. A favorite is a starting point, not a default." },
+  c06: { t: "Special finishes should look like real material. Foil is a smooth sheen, not ridges, harsh bands or a rainbow effect." },
+  c07: { t: "A finish earns its place by being rare. A touch of foil on a headline works; a whole field of it stops being readable." },
+  c09: { t: "Keep the tools neutral so the work can be loud: paper white, near-black, stone greys and one signal color for what's live. Client color only lives inside the work." },
+  p02: { t: "Brief a photo with a person, one action, the exact instant within it, and two details that could only belong here." },
+  p04: { t: "Check the details that give an image away before anything else: the hands, the grip, the wrist. Color comes after." },
+  p07: { t: "Real product photos with depth, scan and spatial effects beat a 3D model that's hard to art direct." },
+  m06: { t: "If motion feels too playful, shorten the travel, cut the overshoot and ease with confidence. Modern, not cute." },
+  t07: { t: "Tools should take the real design files as raw material, not stills, and not wait for a tidy kit to exist first." },
+  t09: { t: "Export into the next step: editable SVG, Figma with live text, transparent video, PDF or a self-contained web app." },
+  t12: { w: "A music tool only clicked once the scene was dropped and the instrument itself became the picture." },
+  t13: { t: "Stay light. Tools that open in a browser beat heavy pipelines nobody else can run." },
+  t14: { t: "Production ready means it runs on the real device for the real person: on the home screen, on the actual hardware, on its own domain." },
+  t15: { t: "A client hand-off stands on its own: no ties to my accounts, credits removed, nothing that breaks when I step away." },
+  w02: { t: "Write the way people actually talk: direct, a little raw in the thinking. Formal polish that hides the thinking sounds like nobody." },
+  w04: { t: "Cut the tics that make writing read as machine-made, starting with the em dash." },
+  w08: { t: "Work out who's really reading before writing a word. The reader decides the copy, not the brief." },
+  r03: { t: "Go wide, then push: around a dozen framed ideas, star the strongest, sharpen those.", w: "Handing over one direction to keep pushing feels like a closed door." },
+  r06: { t: "Seed the first references by hand, then go wide. The few picked by hand set the bar for everything found after." },
+  r11: { t: "Once a direction is chosen, fold the loose experiments into one studio: one rail of tools, one shared panel." },
+  u13: { t: "As a tool matures, it gets quieter: from dark, effect-heavy chrome to a light workspace with one grouped panel, and the work gets most of the screen." },
+  u14: { t: "Good tool anatomy: a full-bleed stage, one panel of named groups with the rare ones folded away, a one-line hint and a small caption naming the current state." },
+  y10: { t: "A headline stack that works: large and tight-tracked on short lines, a small quiet line of body below, then one solid button beside an outline one." },
+} as Record<string, { t?: string; w?: string }>;

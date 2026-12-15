@@ -1,0 +1,211 @@
+/* Work: the colour line is the way in. */
+html,body{transition:background-color .9s var(--ease)}
+body{background:var(--tint,var(--bg))}
+html{background:var(--tint,var(--bg))}
+
+/* shared line behaviour (the one colour line) */
+.line{position:relative;display:flex;overflow:hidden;cursor:crosshair;user-select:none;-webkit-user-select:none}
+.line i{flex:1 1 0;height:100%;transition:flex-grow .5s var(--ease),opacity .35s var(--ease)}
+.line.focus i{opacity:.14}
+.line.focus i.lit{opacity:1}
+.line .brush{position:absolute;top:0;bottom:0;z-index:3;border-radius:8px;box-shadow:inset 0 0 0 2px #fff,0 0 0 1.5px rgba(0,0,0,.85);background:rgba(255,255,255,.12);pointer-events:none;display:none}
+.line .brush.on{display:block}
+.spectrum.brushing i.on{flex-grow:1}
+
+/* fingerprints */
+.prints{margin-top:72px}
+.pcap{max-width:var(--art);margin:0 auto 18px;font:300 19px/1.4 var(--serif);letter-spacing:0;color:var(--ink2)}
+.pcap b{font:500 19px/1.4 var(--serif);color:var(--ink)}
+.pcap .lbl{display:block;margin-bottom:6px}
+.prow{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;max-width:1320px;margin:0 auto}
+.fpd{position:relative;flex:none;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;transition:transform .35s var(--ease)}
+.fpd .ring{position:absolute;inset:0;border-radius:50%;transition:transform .6s var(--ease);--w:2px;-webkit-mask:radial-gradient(circle closest-side,transparent calc(100% - var(--w) - .5px),#000 calc(100% - var(--w)));mask:radial-gradient(circle closest-side,transparent calc(100% - var(--w) - .5px),#000 calc(100% - var(--w)))}
+.fpd[aria-pressed=true] .ring{--w:3px}
+.fpd .core{position:relative;width:40px;height:40px;border-radius:50%;overflow:hidden;background:var(--p4)}
+.fpd .core img{width:100%;height:100%;object-fit:cover}
+.fpd:hover{transform:translateY(-3px)}
+.fpd:hover .ring{transform:rotate(40deg)}
+.fpd[aria-pressed=true] .core{box-shadow:0 0 0 2.5px var(--tint,var(--bg)),0 0 0 4px var(--ink)}
+.prow.dim .fpd:not(:hover):not([aria-pressed=true]){opacity:.4}
+.fpd{transition:transform .35s var(--ease),opacity .3s}
+
+/* one line: the hero squishes into the scrubber as you scroll */
+.spectrum{position:sticky;top:70px;z-index:25;will-change:height;transition:box-shadow .3s,border-radius .3s}
+.spectrum.compact{border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.spectrum.compact i.on{flex-grow:1}
+.spectrum .here{position:absolute;top:3px;bottom:3px;z-index:2;border-radius:10px;box-shadow:0 0 0 2px #fff,0 0 0 3px rgba(0,0,0,.25);pointer-events:none;opacity:0;transition:left .35s var(--ease),width .35s var(--ease),opacity .3s}
+.spectrum .spec-cap{transition:opacity .25s}
+.spectrum.compact .spec-cap{opacity:0}
+.spectrum .cnt{position:absolute;right:12px;top:12px;z-index:4;height:30px;display:none;align-items:center;gap:8px;padding:0 4px 0 11px;border-radius:10px;background:rgba(245,245,245,.88);-webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost);font:400 10.5px/1 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:#000;white-space:nowrap}
+.spectrum .cnt.on{display:inline-flex}
+.spectrum .cnt .x{height:24px;padding:0 9px;border-radius:8px;background:var(--inv);color:var(--oninv);font:400 12px/1 var(--f);letter-spacing:-.02em;text-transform:none}
+.spectrum.compact .cnt{top:0;bottom:0;right:0;height:auto;padding:0 0 0 9px;border-radius:0;gap:8px;font-size:9.5px;background:rgba(245,245,245,.94)}
+.spectrum.compact .cnt .x{height:100%;border-radius:0;padding:0 10px;font-size:11.5px}
+.spectrum.compact .here{top:1px;bottom:1px;border-radius:6px;box-shadow:0 0 0 1.5px #fff,0 0 0 2.5px rgba(0,0,0,.25)}
+.spectrum .cnt.on~.spec-cap.r{opacity:0}
+.peek{position:fixed;z-index:30;width:200px;padding:6px;border-radius:14px;background:rgba(245,245,245,.86);-webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost);box-shadow:var(--sh2);pointer-events:none;opacity:0;transform:translateY(6px) scale(.98);transition:opacity .18s var(--ease),transform .3s var(--ease)}
+.peek.on{opacity:1;transform:none}
+.peek img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:var(--p4)}
+.peek div{display:flex;justify-content:space-between;gap:8px;padding:8px 4px 2px;font-size:12.5px;color:#000}
+.peek code{font:400 11px/1.4 var(--mono);color:rgba(0,0,0,.55)}
+.peek small{display:block;padding:0 4px 2px;font:400 10.5px/1.3 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:rgba(0,0,0,.45)}
+
+.ctx{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:18px 0 4px}
+.ctx .ct{min-width:0;flex:1}
+.ctx h2 .tt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.ctx p span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ctx p .l2{color:var(--mute)}
+.ctx .share{flex:none;transition:opacity .25s var(--ease)}
+.ctx .share[aria-hidden=true]{opacity:0;pointer-events:none}
+.ctx .sw2{transition:background .3s}
+.ctx h2{margin:0;font:500 clamp(30px,3.4vw,44px)/1.02 var(--f);letter-spacing:-.02em;display:flex;align-items:center;gap:14px}
+.ctx h2 .sw2{width:40px;height:40px;border-radius:50%;flex:none}
+.ctx p{margin:8px 0 0;font:300 19px/1.4 var(--serif);color:var(--ink2);letter-spacing:0}
+
+/* tiles: quieter, the colour does the talking */
+.tile{cursor:zoom-in}
+/* the wall is long: tiles off screen skip style, layout and paint until they come near */
+#wall .tile{content-visibility:auto;contain-intrinsic-size:auto 240px}
+#wall .tile.late{animation:none}
+/* solid chips on tiles: hundreds of frosted layers cost more than they give */
+#wall .tile :is(.save,.hex){-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(245,245,245,.94)}
+.tile.flash{box-shadow:0 0 0 3px var(--tint-ink,var(--ink));animation:pop .9s var(--ease)}
+@keyframes pop{0%{transform:scale(.97)}40%{transform:scale(1.015)}100%{transform:none}}
+.tile .ov{background:none}
+.tile .ov .top{justify-content:flex-end}
+.tile .ov .bot{justify-content:flex-start}
+
+/* lightbox that walks the line */
+dialog.lb2{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:color-mix(in srgb,var(--cur,var(--bg)) 14%,var(--veil2));-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2);transition:background-color .6s var(--ease)}
+dialog.lb2[open]{animation:fade .3s var(--ease)}
+dialog.lb2::backdrop{background:transparent}
+/* The image and everything under it is one centred group, and the info row, colour line and reel all take
+   the image's own width, so their edges line up with the picture whatever its shape. */
+.lbwrap{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);padding:16px calc(var(--pad) + 6px) 14px;--iw:min(1100px,100%);--rw:max(var(--iw),min(560px,100%))}
+.lbbody{min-height:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;padding-bottom:28px}
+.lbhd{display:flex;justify-content:space-between;align-items:center}
+.lbstage{flex:0 1 auto;min-height:0;width:100%;display:grid;place-items:center;position:relative;touch-action:pan-y;margin-bottom:6px}
+.lbstage img,.lbstage video{max-width:100%;max-height:calc(100dvh - 290px);border-radius:var(--r);box-shadow:var(--sh2);object-fit:contain;animation:slidein .45s var(--ease)}
+.lbstage.back img,.lbstage.back video{animation-name:slideback}
+@keyframes slidein{from{opacity:0;transform:translateX(28px)}}
+@keyframes slideback{from{opacity:0;transform:translateX(-28px)}}
+.lbstage .nv{position:absolute;top:50%;width:44px;height:44px;border-radius:16px;display:grid;place-items:center;translate:0 -50%;opacity:0;transition:opacity .2s}
+.lbstage:hover .nv{opacity:1}
+.lbstage .nv.p{left:4px}.lbstage .nv.n{right:4px}
+.lbstage .nv svg{width:16px;height:16px}
+.lbinfo{display:flex;align-items:center;gap:10px;flex-wrap:wrap;width:var(--rw);max-width:100%}
+.lbinfo .who{display:flex;align-items:center;gap:10px;margin-right:auto}
+.lbinfo .who .core{width:36px;height:36px;border-radius:50%;overflow:hidden;background:var(--p4);flex:none}
+.lbinfo .who .core img{width:100%;height:100%;object-fit:cover}
+.lbinfo .who b{display:block;font-weight:500;font-size:15px}
+.lbinfo .who span{font-size:12.8px;color:var(--mute);letter-spacing:0}
+.lbinfo .btn.on{background:var(--acc);color:#000}
+.lbline{height:10px;flex:none;border-radius:99px;overflow:hidden;display:flex;width:var(--rw);max-width:100%;position:relative}
+.lbline i{flex:1 1 0}
+.lbline b{position:absolute;top:-3px;bottom:-3px;width:4px;margin-left:-2px;border-radius:2px;background:var(--ink);box-shadow:0 0 0 2px var(--bg);transition:left .4s var(--ease)}
+.reel{display:grid;grid-template-columns:repeat(var(--n,13),minmax(0,1fr));gap:6px;width:var(--rw);max-width:100%}
+.reel button{width:100%;aspect-ratio:1;max-height:72px;border-radius:10px;overflow:hidden;background:var(--p4);opacity:.55;transition:opacity .25s,transform .35s var(--ease)}
+.reel button:hover{opacity:1;transform:translateY(-2px)}
+.reel button.cur{opacity:1;box-shadow:0 0 0 2px var(--ink);transform:scale(1.06)}
+.reel img{width:100%;height:100%;object-fit:cover}
+
+/* board palette */
+.pal{display:flex;height:56px;border-radius:12px;overflow:hidden}
+.pal:empty{display:none}
+.pal button{flex:1;position:relative;transition:flex-grow .4s var(--ease)}
+.pal button:hover{flex-grow:2.4}
+.pal button span{position:absolute;left:6px;bottom:6px;font:400 10px/1 var(--mono);letter-spacing:.04em;padding:4px 5px;border-radius:6px;background:rgba(255,255,255,.8);color:#000;opacity:0;transition:opacity .2s}
+.pal button:hover span{opacity:1}
+
+@media (max-width:760px){
+  .spectrum{top:62px}
+  .spectrum .spec-cap.r{display:none}
+  /* the row only ever moves sideways: up and down drags go to the page, and the ends don't bounce */
+  .prow{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;touch-action:pan-x pan-y;justify-content:flex-start;scrollbar-width:none;padding:4px 2px 8px}
+  .prow::-webkit-scrollbar{display:none}
+  .fpd{flex:none}
+  .pcap{font-size:17px;padding:0 4px}
+  .ctx h2 .sw2{width:30px;height:30px}
+  .ctx h2{gap:10px}
+  .lbwrap{padding:12px 10px 12px;gap:10px}
+  .reel{gap:4px}.lbstage img,.lbstage video{max-height:calc(100dvh - 250px)}
+  .lbstage .nv{display:none}
+  .peek{display:none}
+}
+.spectrum{touch-action:pan-y}
+
+/* sound toggle on the line */
+.spectrum .snd{position:absolute;right:12px;bottom:12px;z-index:4;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:rgba(245,245,245,.88);-webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost);color:#000;cursor:pointer;transition:background .2s,transform .25s var(--ease)}
+.spectrum .snd:hover{transform:scale(1.06)}
+.spectrum .snd[aria-pressed=true]{background:var(--acc)}
+.spectrum .snd svg{width:16px;height:16px}
+.spectrum .snd{transition:background .2s,transform .25s var(--ease),opacity .25s}
+.spectrum.compact .snd{opacity:0;pointer-events:none}
+.ctx{position:relative}
+
+
+/* keeps the intro's top margin inside, so the hero's squish maths stays exact */
+.deck{display:flow-root}
+
+/* ---------- desktop: one grid, the same edges as the colour line ----------
+   name on the left, the words on the right, the brands as a second line across the full width, then the wall */
+@media (min-width:1100px){
+  .deck{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);column-gap:clamp(48px,6vw,140px);margin-top:clamp(72px,7vw,120px);padding:0 4px}
+  .deck #intro{display:contents}
+  .deck #intro .hl{grid-column:1;grid-row:1 / span 2;align-self:start;margin:0;max-width:16em;font-size:clamp(40px,3.5vw,68px);line-height:1.02;letter-spacing:-.03em}
+  .deck #intro .meta{grid-column:2;grid-row:1;align-self:start;margin:10px 0 0}
+  .deck #intro .body{grid-column:2;grid-row:2;align-self:start;margin:14px 0 0;max-width:30em;font-size:clamp(19px,1.35vw,22px)}
+  .deck{grid-template-rows:auto 1fr}
+  .deck .prints{grid-column:1/-1;grid-row:3;margin-top:clamp(72px,6.5vw,120px);padding-top:22px;border-top:1px solid var(--line2);display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);column-gap:clamp(48px,6vw,140px);row-gap:28px;align-items:start}
+  .deck .pcap{grid-column:1;margin:0;max-width:none}
+  /* one long row of big rings that scrolls sideways: arrows, click-and-drag, a soft fade where there's more */
+  .deck .pnav{grid-column:2;grid-row:1;justify-self:end;align-self:end;display:flex;gap:6px}
+  .deck .prow{grid-column:1/-1;max-width:none;width:auto;margin:-12px -4px -14px;padding:12px 4px 14px;display:flex;flex-wrap:nowrap;justify-content:flex-start;gap:clamp(14px,1.3vw,22px);
+    overflow-x:auto;overflow-y:hidden;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding-inline:4px;overscroll-behavior-x:contain;cursor:grab;
+    -webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,var(--fl,1)) 0,#000 80px,#000 calc(100% - 80px),rgba(0,0,0,var(--fr,1)) 100%);mask-image:linear-gradient(90deg,rgba(0,0,0,var(--fl,1)) 0,#000 80px,#000 calc(100% - 80px),rgba(0,0,0,var(--fr,1)) 100%)}
+  .deck .prow::-webkit-scrollbar{display:none}
+  .deck .prow.drag{cursor:grabbing;scroll-snap-type:none;scroll-behavior:auto}
+  .deck .prow.drag .fpd{pointer-events:none}
+  .deck .prow .fpd{flex:none;width:clamp(78px,6.2vw,104px);height:clamp(78px,6.2vw,104px);scroll-snap-align:start}
+  .deck .prow .fpd .core{width:70%;height:70%}
+  .ctx{margin-top:clamp(72px,6.5vw,120px);padding:22px 4px 0;border-top:1px solid var(--line2);align-items:flex-end}
+  .ctx .ct{display:flex;align-items:flex-end;justify-content:space-between;gap:32px}
+  .ctx p{margin:0 0 4px;text-align:right}
+  .ctx .share{margin-left:8px}
+  .ctx .share[aria-hidden=true]{display:none}
+  #wall{margin-top:28px}
+}
+
+
+/* the headline on phones and tablets */
+#intro .hl{margin:0;font:500 clamp(30px,7.4vw,44px)/1.06 var(--f);letter-spacing:-.025em;text-wrap:balance}
+#intro .hl + .meta{margin-top:16px}
+
+/* Primary, in the headline */
+#intro .hl .pw{color:inherit;text-decoration:none;white-space:nowrap}
+#intro .hl .pw:focus-visible{outline:none}
+#intro .hl .pw span{display:inline-block;transition:color 1.1s var(--ease),transform .35s var(--ease)}
+#intro .hl .pw span.lit{transition:color .08s linear,transform .2s var(--ease);transform:translateY(-.04em)}
+
+/* on touch screens a tap leaves :hover stuck on, so the rings don't lift there */
+@media (hover:none){.fpd:hover{transform:none}.fpd:hover .ring{transform:none}}
+
+/* the mix: one tick on the line for each frame on screen */
+.spectrum .ticks{position:absolute;inset:0;z-index:2;pointer-events:none}
+.spectrum .ticks i{position:absolute;top:3px;bottom:3px;width:3px;margin-left:-1.5px;border-radius:2px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.28);opacity:0;transition:left .45s var(--ease),opacity .3s}
+.spectrum.compact .ticks i{top:1px;bottom:1px;width:2px;margin-left:-1px}
+/* wall order toggle, beside the share button */
+.ctx .ord{flex:none;transition:opacity .25s var(--ease)}
+.ctx .ord[aria-hidden=true]{opacity:0;pointer-events:none}
+.ctx .ord button{height:32px;padding:0 12px;font-size:13px}
+@media (max-width:760px){.ctx{flex-wrap:wrap;align-items:center}.ctx .ct{flex:1 1 100%}.ctx .ord{order:3}}
+
+/* brand row arrows: desktop only */
+.pnav{display:none}
+@media (min-width:1100px){.pnav .pv{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:var(--pill);color:var(--ink);transition:background .2s,opacity .2s,transform .25s var(--ease)}
+  .pnav .pv:hover:not(:disabled){background:var(--pill2)}
+  .pnav .pv:active:not(:disabled){transform:scale(.94)}
+  .pnav .pv:disabled{opacity:.3;cursor:default}
+  .pnav .pv svg{width:15px;height:15px}
+  .pnav.none{visibility:hidden}}
+.nw{white-space:nowrap}

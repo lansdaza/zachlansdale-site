@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Not here · Zach Lansdale</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<script src="/assets/theme.js?v=6eef58e6"></script>
+<link rel="stylesheet" href="/assets/site.css?v=ad299ab9">
+<style>
+.slice{height:clamp(280px,52vh,540px);border-radius:var(--r);overflow:hidden;display:flex;background:#111}
+.slice a{flex:1;transition:flex-grow .6s var(--ease),filter .3s;position:relative}
+.slice a:hover{flex-grow:4}
+.slice a::after{content:attr(data-c);position:absolute;left:10px;bottom:10px;padding:6px 8px;border-radius:8px;background:rgba(245,245,245,.88);font:400 10.5px/1 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:#000;opacity:0;transition:opacity .2s;white-space:nowrap}
+.slice a:hover::after{opacity:1}
+.slice a.in{animation:grow .9s var(--ease) both}
+@keyframes grow{from{transform:scaleY(0);transform-origin:bottom}}
+.row4{display:flex;gap:8px;margin-top:26px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<header id="bar"></header>
+<main>
+  <section class="slice" id="slice" aria-label="A slice of the color line"></section>
+  <div class="art head" id="intro"></div>
+</main>
+<script src="/assets/site.js?v=a7c68eed"></script>
+<script>
+(async () => {
+  const { $, esc } = ZL;
+  const C = await ZL.boot('');
+  const isMono = f => f.sat < .18 || f.lit < .1 || f.lit > .93;
+  const F = C.frames.slice().sort((a, b) => (isMono(a) - isMono(b)) || (isMono(a) ? b.lit - a.lit : (a.hue - b.hue) || (b.lit - a.lit)));
+  const draw = () => {
+    const n = Math.min(F.length, innerWidth < 600 ? 16 : 28), s = Math.floor(Math.random() * Math.max(1, F.length - n));
+    $('#slice').innerHTML = F.slice(s, s + n).map((f, i) => `<a href="/#f=${encodeURIComponent(f.id)}" class="in" style="background:${esc(f.c)};animation-delay:${i * 22}ms" data-c="${esc(f.c)}" aria-label="Open a ${esc(f.c)} frame"></a>`).join('');
+  };
+  $('#intro').innerHTML = `<h1>404</h1><p class="meta">${esc(location.pathname)} · not a page</p>
+    <p class="lead">There’s nothing here, but you can have a slice of the color line instead.</p>
+    <p class="body">Every stripe is a frame from the work, so pick one and it’ll open.</p>
+    <div class="row4"><a class="btn" href="/">Back to the work</a><button class="btn ghost" id="again">Another slice</button></div>`;
+  draw(); $('#again').onclick = draw;
+})();
+</script>
+</body>
+</html>

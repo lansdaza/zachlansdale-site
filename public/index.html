@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Zach Lansdale</title>
+<meta name="description" content="Zach Lansdale, creative director at Primary. Every frame of the work, sorted by its own color, plus a lab of tools.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Zach Lansdale">
+<meta property="og:description" content="Every frame of the work, sorted by its own color. Plus a lab of tools and Board games.">
+<meta property="og:image" content="https://zachlansdale.me/og/home.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="https://zachlansdale.me/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://zachlansdale.me/og/home.png">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/Newsreader.woff2" as="font" type="font/woff2" crossorigin>
+<script src="/assets/theme.js?v=6eef58e6"></script>
+<link rel="stylesheet" href="/assets/site.css?v=ad299ab9">
+<link rel="stylesheet" href="/assets/work.css?v=11c0b7ca">
+</head>
+<body>
+<header id="bar"></header>
+<main>
+  <section class="spectrum line" id="spectrum" tabindex="0" aria-label="Each stripe is a frame. Select a stripe to jump to that frame, or drag across several to filter by color. Use the arrow keys to move through the work."></section>
+  <div class="deck">
+    <div class="art head enter" id="intro"></div>
+    <section class="prints" aria-label="Brands">
+      <p class="pcap" id="pcap"></p>
+      <div class="pnav" id="pnav" aria-label="Scroll the brands"><button class="pv" data-d="-1" aria-label="Earlier brands" disabled><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3 5 8l5 5"/></svg></button><button class="pv" data-d="1" aria-label="More brands"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 3 5 5-5 5"/></svg></button></div>
+      <div class="prow" id="prow"></div>
+    </section>
+  </div>
+  <div class="ctx" id="ctx"></div>
+  <section class="wall" id="wall" aria-label="Frames"></section>
+  <p class="empty" id="empty">Nothing in that stretch. Drag a wider range, or clear it.</p>
+</main>
+
+<dialog class="lb2" id="lb" aria-label="Frame">
+  <div class="lbwrap">
+    <div class="lbhd"><span class="lbl" id="lbPos"></span><button class="btn ghost sm" id="lbX">Close</button></div>
+    <div class="lbbody">
+      <div class="lbstage" id="lbBig"></div>
+      <div class="lbinfo" id="lbInfo"></div>
+      <div class="lbline" id="lbLine" aria-hidden="true"></div>
+      <div class="reel" id="lbReel"></div>
+    </div>
+  </div>
+</dialog>
+
+<button class="boardpill fro" id="boardpill" aria-label="Open your board"><span class="thumbs" id="bthumbs"></span><span id="bcount">Board</span><span class="btn sm">Open</span></button>
+<aside class="drawer" id="drawer" aria-label="Your board">
+  <div style="display:flex;justify-content:space-between;align-items:center"><h3>Your board</h3><button class="btn ghost sm" id="dX">Close</button></div>
+  <p class="note" style="margin:0">Everything you’ve saved, plus the palette it makes. You can download both as one image.</p>
+  <div class="pal" id="pal"></div>
+  <div class="board" id="board"></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="dl">Download board</button><button class="btn ghost" id="cpal">Copy colors</button><button class="btn ghost" id="clr">Clear</button></div>
+</aside>
+
+<script src="/assets/site.js?v=a7c68eed"></script>
+<script src="/assets/work.js?v=2b00889b"></script>
+</body>
+</html>

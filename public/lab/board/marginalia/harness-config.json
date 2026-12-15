@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "packageId": "com.zach.marginalia",
+  "appId": "b3231044-ab67-4c77-9a2f-848180936acd",
+  "name": "Marginalia",
+  "sdkVersion": "1.0.0-beta.6",
+  "entry": "index.html",
+  "model": "model.tflite",
+  "modelSha256": "3f8918056b7f427d5f510a623709db904f637b108022e84ca0aaf2d573a85a43",
+  "icon": "icon.svg"
+}
