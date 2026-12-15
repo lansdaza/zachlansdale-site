@@ -141,6 +141,7 @@
   const rowsText = R => R.map(r => `${r.k}  ${r.v}`).join('\n');
   const curOf = e => {
     if (e.t === 'site') return C.site[e.k] || '';
+    if (e.t === 'brand') return C.brands.some(b => b.id === e.brand.id) || C.frames.some(f => f.p === e.brand.id) ? null : '';
     if (e.t === 'lab') { const l = C.lab.find(x => x.id === e.id); return l ? (l[e.f] || '') : null; }
     if (e.t === 'list') { const L = C.site[e.k] || []; return L.length > e.i ? String(L[e.i]) : null; }
     if (e.t === 'kv') { const r = kvRow(e); return r ? (r.v || '') : null; }
@@ -151,7 +152,7 @@
   };
   const nextOf = e => { if (e.t === 'rows') return rowsText(e.v); if (e.t === 'rowdel') return ''; if (e.t === 'list' && e.tag) { const c = curOf(e) || ''; return e.v + (c.includes('|') ? ' | ' + c.split('|').slice(1).join('|').trim() : ''); } return e.v; };
   const shownOf = e => e.t === 'list' && e.tag ? (curOf(e) || '').split('|')[0].trim() : curOf(e);
-  const applyEdit = e => { const v = nextOf(e); if (e.t === 'site') C.site[e.k] = v; else if (e.t === 'lab') C.lab.find(x => x.id === e.id)[e.f] = v; else if (e.t === 'list') C.site[e.k][e.i] = v; else if (e.t === 'kv') kvRow(e).v = v; else if (e.t === 'rows') C.site[e.k] = e.v.map(x => ({ ...x })); else if (e.t === 'kvkey') { const r = kvRow(e); if (r) r.k = e.v; } else if (e.t === 'rowdel') { const r = kvRow(e); C.site[e.k] = C.site[e.k].filter(x => x !== r); } };
+  const applyEdit = e => { const v = nextOf(e); if (e.t === 'brand') { C.brands.unshift({ ...e.brand }); C.frames.push(...e.frames.map(f => ({ ...f }))); } else if (e.t === 'site') C.site[e.k] = v; else if (e.t === 'lab') C.lab.find(x => x.id === e.id)[e.f] = v; else if (e.t === 'list') C.site[e.k][e.i] = v; else if (e.t === 'kv') kvRow(e).v = v; else if (e.t === 'rows') C.site[e.k] = e.v.map(x => ({ ...x })); else if (e.t === 'kvkey') { const r = kvRow(e); if (r) r.k = e.v; } else if (e.t === 'rowdel') { const r = kvRow(e); C.site[e.k] = C.site[e.k].filter(x => x !== r); } };
   const passDone = () => { try { return JSON.parse(localStorage.getItem(CDONE) || '[]'); } catch { return []; } };
   const markPass = on => { let d = passDone().filter(x => x !== PASS.id); if (on) d.push(PASS.id); try { localStorage.setItem(CDONE, JSON.stringify(d)); } catch { } };
   function copyEdits() { if (!PASS || !C || passDone().includes(PASS.id)) return []; return PASS.edits.filter(e => { const c = curOf(e); return c !== null && c !== nextOf(e); }); }
@@ -159,10 +160,10 @@
     const L = copyEdits(), order = ['Work', 'Lab', 'About', 'Taste', 'Every page'];
     const groups = order.map(p => [p, L.filter(e => e.page === p)]).filter(g => g[1].length);
     $('#s').innerHTML = `<button class="crumb" id="cback">${BACK}${VIEWS.find(v => v[0] === st.view)[1]}</button>
-      <div class="shead"><div><h1>Copy pass</h1><p>${esc(PASS.from || 'Suggested edits')}. Untick anything you’d rather keep. Applying puts the edits in your draft, so you can Preview it all before anything goes live.</p></div></div>
+      <div class="shead"><div><h1>${esc(PASS.title || 'Copy pass')}</h1><p>${esc(PASS.from || 'Suggested edits')}. Untick anything you’d rather keep. Applying puts the edits in your draft, so you can Preview it all before anything goes live.</p></div></div>
       <div class="cp">${groups.map(([pg, es]) => `<section class="cpg"><h2>${esc(pg)}</h2>${es.map(e => `<label class="cpe${e.optional ? ' opt' : ''}"><input type="checkbox" data-e="${L.indexOf(e)}"${e.optional ? '' : ' checked'}>
         <div class="cpb"><div class="cpl"><b>${esc(e.label)}</b>${e.optional ? '<i>Optional</i>' : ''}${e.note ? `<em>${esc(e.note)}</em>` : ''}</div>
-        <p class="was">${esc(shownOf(e)) || '<span>Empty</span>'}</p><p class="now">${e.t === 'rowdel' ? '<span>Removed</span>' : esc(e.t === 'rows' ? nextOf(e) : e.v)}</p></div></label>`).join('')}</section>`).join('')}</div>
+        ${e.t === 'brand' ? '' : `<p class="was">${esc(shownOf(e)) || '<span>Empty</span>'}</p>`}<p class="now">${e.t === 'rowdel' ? '<span>Removed</span>' : esc(e.t === 'rows' ? nextOf(e) : e.v)}</p>${e.t === 'brand' ? `<div class="cpth">${e.frames.map(f => `<img src="${esc(f.src)}" alt="" loading="lazy">`).join('')}</div>` : ''}</div></label>`).join('')}</section>`).join('')}</div>
       <div class="cpft"><button class="btn" id="capply"></button><button class="btn ghost" id="cskip">Skip the whole pass</button></div>`;
     const count = () => { const n = $$('.cp input:checked').length; $('#capply').textContent = n ? `Apply ${n} to my draft` : 'Nothing picked'; $('#capply').disabled = !n; $$('.cpe').forEach(x => x.classList.toggle('on', $('input', x).checked)); };
     $$('.cp input').forEach(i => i.onchange = count); count();
