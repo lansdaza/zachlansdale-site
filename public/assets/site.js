@@ -540,7 +540,7 @@
   (window.requestIdleCallback || (f => setTimeout(f, 1500)))(() => PAGES.forEach(p => prime(p[0])), { timeout: 3000 });
 
   window.ZL = {
-    $, $$, esc, toast, copy, load, ICON, MARK, sweep,
+    $, $$, esc, toast, copy, load, ICON, MARK, sweep, lineColours,
     sound: { ctx, voiceOf, strike, on: soundOn, set: setSound, live, fx, SPK },
     page, swapped: () => swaps > 0,
     async boot(here) {

@@ -68,7 +68,19 @@ ZL.page('/about/', async ({ signal, back }) => {
   const fig = $('.dia');
   if (fig) {
     let pinned = -1;
+    // each time a part lights up it borrows a colour from the work line on the Work page, one that reads on this theme
+    let lastLit = -1;
+    const tint = () => {
+      const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      const pool = (ZL.lineColours ? ZL.lineColours() : []).filter(f => f.sat > .3 && (dark ? f.lit > .38 : f.lit < .72) && f.lit > .2);
+      if (!pool.length) return;
+      let c = pool[Math.floor(Math.random() * pool.length)].c;
+      if (c === fig.dataset.c && pool.length > 1) c = pool[(pool.findIndex(f => f.c === c) + 1 + Math.floor(Math.random() * (pool.length - 1))) % pool.length].c;
+      fig.dataset.c = c; $('#parts').style.setProperty('--pc', c);
+    };
     const light = i => {
+      if (i >= 0 && i !== lastLit) tint();
+      lastLit = i;
       $$('.pt,.ld', fig).forEach(g => g.classList.toggle('on', +g.dataset.p === i));
       fig.classList.toggle('lit', i >= 0);
       $$('.calls li').forEach(li => li.classList.toggle('on', +li.dataset.p === i));

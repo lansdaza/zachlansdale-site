@@ -26,18 +26,18 @@
 .dia{width:100%;height:auto;display:block;color:var(--ink);overflow:visible}
 .dia .pt{cursor:pointer;transition:color .35s var(--ease),opacity .35s var(--ease)}
 .dia.lit .pt{opacity:.14}
-.dia .pt.on{opacity:1;color:var(--acc)}
+.dia .pt.on{opacity:1;color:var(--pc,var(--acc))}
 .dia .tag{font:400 11px var(--mono);letter-spacing:.04em;fill:var(--mute2);transition:fill .3s}
 .dia .ld{stroke:var(--line2);stroke-width:1;transition:stroke .3s}
-.dia .ld.on{stroke:var(--acc)}
+.dia .ld.on{stroke:var(--pc,var(--acc))}
 .spin3{transform-box:fill-box;transform-origin:center;animation:mspin 48s linear infinite}
 @keyframes mspin{to{transform:rotate(360deg)}}
 .calls{list-style:none;margin:30px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:0 20px}
 .calls li{display:flex;flex-direction:column;gap:6px;padding:14px 0 0;border-top:1px solid var(--line2);cursor:pointer;outline:none;transition:border-color .3s}
 .calls li b{font-weight:500;font-size:15px}
-.calls li > span:last-child{font:300 17px/1.42 var(--serif);letter-spacing:0;color:var(--ink2)}
-.calls li.on{border-color:var(--acc)}
-.calls li.on .n{color:var(--acc)}
+.calls li > span:not(.n){font:300 17px/1.42 var(--serif);letter-spacing:0;color:var(--ink2)}
+.calls li.on{border-color:var(--pc,var(--acc))}
+.calls li.on .n{color:var(--pc,var(--acc))}
 .calls li:focus-visible{border-color:var(--ink)}
 
 /* specs */
