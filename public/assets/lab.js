@@ -12,7 +12,7 @@ ZL.page('/lab/', async ({ signal, back }) => {
   $('#intro').innerHTML = `<h1>${esc(S.labTitle || 'Lab')}</h1>
     <p class="meta">${L.length} things · ${plays} you can play with here</p>
     <p class="lead">${esc(S.labLead)}</p><p class="body">${esc(S.labBody)}</p>`;
-  const arrow = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 12 12 4M6 4h6v6"/></svg>';
+  const arrow = '<svg class="ar" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.25 11.75 11.75 4.25M5.5 4.25h6.25v6.25"/></svg>';
   const GROUPS = { board: [S.boardTitle || 'Made for Board', S.boardLine || ''], '': [S.labMoreTitle || 'Tools and experiments', S.labMoreLine || ''] };
   const order = [...new Set(L.map(l => l.group || ''))];
   const cover = l => {
@@ -32,7 +32,7 @@ ZL.page('/lab/', async ({ signal, back }) => {
   grid.outerHTML = order.map(g => {
     const [t, line] = GROUPS[g] || [g, ''];
     const items = L.filter(l => (l.group || '') === g);
-    const buy = g === 'board' && S.boardLink ? `<a class="btn ghost sm buy" href="${esc(S.boardLink)}" target="_blank" rel="noopener">${esc(S.boardLinkLabel || 'Get a Board')}<span aria-hidden="true">↗</span></a>` : '';
+    const buy = g === 'board' && S.boardLink ? `<a class="btn ghost sm buy" href="${esc(S.boardLink)}" target="_blank" rel="noopener">${esc(S.boardLinkLabel || 'Get a Board')}${arrow}</a>` : '';
     return `<section class="lgroup"><div class="art lgh"><h2>${esc(t)}</h2>${line ? `<p class="body">${esc(line)}</p>` : ''}${buy}</div>
       <div class="labgrid">${items.map(tile).join('')}</div></section>`;
   }).join('');

@@ -302,8 +302,14 @@ dialog.lb::backdrop{background:transparent}
 .stage .top b{font-weight:500;font-size:15px;margin-right:auto;padding-left:6px}
 .stage iframe{flex:1;width:100%;border:0;border-radius:16px;background:#fff;box-shadow:var(--hair),var(--sh2);animation:rise .5s var(--ease)}
 
-.lgh .buy{margin-top:14px;gap:6px}
-.lgh .buy span{opacity:.6}
+.lgh .buy{margin-top:14px;gap:7px}
+/* the outward arrow: same drawing everywhere on the Lab, sits a hair high so it lines up with the cap height */
+svg.ar{width:14px;height:14px;flex:none;transform:translateY(-.5px)}
+.lgh .buy svg.ar{opacity:.7;transition:opacity .2s var(--ease),transform .3s var(--ease)}
+.lgh .buy:hover svg.ar{opacity:1;transform:translate(1.5px,-2px)}
+.lt .go svg.ar{width:13px;height:13px}
+.lt .go:has(svg.ar){padding-right:11px}
+.lgh .buy{padding-right:13px}
 .lt .cv .nocv{position:absolute;inset:0;display:grid;place-items:center;background:var(--p4);color:var(--mute2)}
 .lt .cv .nocv svg{width:34%;height:auto}
 /* ---------- about ---------- */
