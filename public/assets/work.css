@@ -52,7 +52,7 @@ html{background:var(--tint,var(--bg))}
 
 .ctx{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:18px 0 4px}
 .ctx .ct{min-width:0;flex:1}
-.ctx h2 .tt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.ctx h2 .tt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;padding:.1em .04em .2em 0;margin:-.1em -.04em -.2em 0}
 .ctx p span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ctx p .l2{color:var(--mute)}
 .ctx .share{flex:none;transition:opacity .25s var(--ease)}
