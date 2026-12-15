@@ -211,7 +211,9 @@ export default async (req: Request, context: Context) => {
       if (prev) return json({ ok: true, status: prev.status === "approved" ? "approved" : "pending" });
       const { blobs } = await access().list({ prefix: "req/" });
       if (blobs.length > 2000) return err(429, "Lots of requests right now. Try again later.");
-      await access().setJSON(k, { email, name: clean(b.name, 80), why: clean(b.why, 600), status: "pending", at: Date.now() });
+      const TOOLS = ["Figma", "Slack", "Meeting notes", "Claude", "ChatGPT", "Notion", "Linear", "Other"];
+      const own = b.own === true ? { own: true, scope: b.scope === "team" ? "team" : "me", tools: (Array.isArray(b.tools) ? b.tools : []).filter((t: any) => TOOLS.includes(t)).slice(0, 8) } : {};
+      await access().setJSON(k, { email, name: clean(b.name, 80), why: clean(b.why, 600), ...own, status: "pending", at: Date.now() });
       return json({ ok: true, status: "pending" });
     }
     if (path === "/api/access" && m === "GET") {

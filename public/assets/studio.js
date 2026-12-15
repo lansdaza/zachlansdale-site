@@ -834,7 +834,7 @@
     $$('#af button').forEach(b => b.onclick = () => { st.af = b.dataset.f; requests(); });
     $('#al').insertAdjacentHTML('beforeend', list.map(r => `<div class="acc-card" data-e="${esc(r.email)}">
       <div><b>${esc(r.name || 'No name')}</b> <span class="stat-chip ${esc(r.status)}">${esc({ pending: 'Waiting', approved: 'In', revoked: 'Revoked', declined: 'Declined' }[r.status] || r.status)}</span>
-        <div class="em">${esc(r.email)} · ${new Date(r.at).toLocaleDateString()}${r.opened ? ' · opened ' + new Date(r.opened).toLocaleDateString() : ''}</div>${r.why ? `<p class="why">${esc(r.why)}</p>` : ''}</div>
+        <div class="em">${esc(r.email)} · ${new Date(r.at).toLocaleDateString()}${r.opened ? ' · opened ' + new Date(r.opened).toLocaleDateString() : ''}</div>${r.why ? `<p class="why">${esc(r.why)}</p>` : ''}${r.own ? `<div class="em own">Wants their own · ${r.scope === 'team' ? 'for a team' : 'for themselves'}${r.tools && r.tools.length ? ' · ' + esc(r.tools.join(', ')) : ''}</div>` : ''}</div>
       <div class="acts">${r.status === 'approved' ? '<button class="btn ghost sm" data-a="approve">New link</button><button class="btn ghost sm" data-a="revoke">Revoke</button>' : '<button class="btn sm" data-a="approve">Approve</button>' + (r.status === 'pending' ? '<button class="btn ghost sm" data-a="decline">Decline</button>' : '')}<button class="btn sm danger" data-a="delete">Delete</button></div>
       <div data-link></div></div>`).join(''));
     $$('#al .acc-card').forEach(card => {

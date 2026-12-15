@@ -1,30 +1,14 @@
 {
- "id": "copy-2026-12-14-pulse",
- "title": "Meet my family",
- "from": "Pulse, said plainly",
+ "id": "copy-2026-12-15-own",
+ "title": "Want your own",
+ "from": "The new toggle on the Taste request",
  "edits": [
   {
-   "page": "About",
-   "label": "Parts: third circle text",
-   "t": "kv",
-   "k": "parts",
-   "row": "Loose wire",
-   "v": "The human part. My wife, my daughter and our dog, the reason I care how any of this turns out."
-  },
-  {
-   "page": "About",
-   "label": "Parts: third circle name",
-   "t": "kvkey",
-   "k": "parts",
-   "row": "Loose wire",
-   "v": "Pulse"
-  },
-  {
-   "page": "About",
-   "label": "Button under Pulse",
+   "page": "Taste",
+   "label": "Line under Want in?",
    "t": "site",
-   "k": "wireBtn",
-   "v": "Meet my family"
+   "k": "tasteOwn",
+   "v": "Want one of your own, or one for your team? Tap it below."
   }
  ]
 }

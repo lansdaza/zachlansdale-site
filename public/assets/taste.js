@@ -46,13 +46,29 @@ ZL.page('/taste/', async ({ signal, back }) => {
             <label class="fl"><span class="lbl">Name (optional)</span><input name="name" autocomplete="name" maxlength="80"></label>
             <label class="fl"><span class="lbl">Email</span><input name="email" type="email" autocomplete="email" required maxlength="254"></label>
             <label class="fl"><span class="lbl">What are you working on? (optional)</span><textarea name="why" rows="3" maxlength="600"></textarea></label>
+            <div class="own-q">
+              <button type="button" class="pk" id="ownT" aria-pressed="false"><i></i>I’d want a profile of my own</button>
+              <div class="own-more" id="ownM" hidden>
+                <div class="fl"><span class="lbl">For</span><div class="pks" data-one="scope"><button type="button" class="pk" data-v="me" aria-pressed="true">Just me</button><button type="button" class="pk" data-v="team" aria-pressed="false">My team or studio</button></div></div>
+                <div class="fl"><span class="lbl">Where your work happens</span><div class="pks" data-many="tools">${['Figma', 'Slack', 'Meeting notes', 'Claude', 'ChatGPT', 'Notion', 'Linear', 'Other'].map(t => `<button type="button" class="pk" data-v="${t}" aria-pressed="false">${t}</button>`).join('')}</div></div>
+              </div>
+            </div>
             <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0">
             <div class="slip-ft"><button class="btn">Send request</button><span class="note">I read every request and send the link myself.</span></div>
           </form>
       </div></div>`;
+    // "want your own": a toggle, then who it's for and where their work happens
+    $('#ownT').onclick = () => { const on = $('#ownT').getAttribute('aria-pressed') !== 'true'; $('#ownT').setAttribute('aria-pressed', on); $('#ownM').hidden = !on; };
+    $$('#ask [data-one] .pk').forEach(b => b.onclick = () => $$('.pk', b.parentNode).forEach(x => x.setAttribute('aria-pressed', x === b)));
+    $$('#ask [data-many] .pk').forEach(b => b.onclick = () => b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'));
     $('#ask').addEventListener('submit', async e => {
       e.preventDefault();
       const f = new FormData(e.target), body = Object.fromEntries(f.entries());
+      if ($('#ownT').getAttribute('aria-pressed') === 'true') {
+        body.own = true;
+        body.scope = ($('#ask [data-one] .pk[aria-pressed=true]') || {}).dataset?.v || 'me';
+        body.tools = $$('#ask [data-many] .pk[aria-pressed=true]').map(b => b.dataset.v);
+      }
       if (!/^\S+@\S+\.\S+$/.test(body.email || '')) { toast('That email doesn’t look right'); return; }
       const b = $('#ask .btn'); b.innerHTML = '<span class="spin" style="border-top-color:var(--oninv)"></span>'; b.disabled = true;
       try {

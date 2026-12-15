@@ -382,3 +382,5 @@
 .phc.add b{font-weight:500;color:var(--ink)}
 .phc.add i{font-style:normal;font-size:11px;line-height:1.3}
 .phc.add:hover{border-color:var(--ink)}
+
+.acc-card .em.own{margin-top:8px;color:var(--ink)}

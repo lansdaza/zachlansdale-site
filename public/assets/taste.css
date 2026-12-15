@@ -154,3 +154,14 @@
   .rule{grid-template-columns:44px 1fr}
 }
 @media (prefers-reduced-motion:reduce){.tk,.bars i{transition:none}}
+
+/* want your own: pill toggles in the slip, same quiet ink as the form */
+.own-q{display:flex;flex-direction:column;gap:14px}
+.pks{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.pk{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 13px;border-radius:12px;font-size:14px;color:var(--ink2);background:var(--hov);transition:background .2s var(--ease),color .2s var(--ease)}
+.pk:hover{color:var(--ink)}
+.pk[aria-pressed=true]{background:var(--inv);color:var(--oninv)}
+#ownT{align-self:flex-start}
+#ownT i{width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 1.4px currentColor;transition:box-shadow .2s var(--ease)}
+#ownT[aria-pressed=true] i{box-shadow:inset 0 0 0 4px currentColor}
+.own-more{display:flex;flex-direction:column;gap:14px}
