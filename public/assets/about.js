@@ -30,7 +30,7 @@ ZL.page('/about/', async ({ signal, back }) => {
   const X = [110, 320, 530];
   const diagram = `<svg class="dia" viewBox="0 0 640 230" role="img" aria-label="The three parts of the mark">
     <g class="pt" data-p="0"><circle cx="${X[0]}" cy="125" r="92" fill="currentColor"/></g>
-    <g class="pt" data-p="1"><circle cx="${X[1]}" cy="125" r="82" fill="none" stroke="currentColor" stroke-width="20.5"/></g>
+    <g class="pt" data-p="1"><circle class="hit" cx="${X[1]}" cy="125" r="93" fill="transparent"/><circle cx="${X[1]}" cy="125" r="82" fill="none" stroke="currentColor" stroke-width="20.5"/></g>
     <g class="pt" data-p="2"><circle class="hit" cx="${X[2]}" cy="125" r="93" fill="transparent"/><circle class="spin3" cx="${X[2]}" cy="125" r="82" fill="none" stroke="currentColor" stroke-width="20.5" stroke-dasharray="35 27.8"/></g>
     ${X.map((x, i) => `<text class="tag" x="${x}" y="14" text-anchor="middle">${num('parts')}.${i + 1}</text><line class="ld" data-p="${i}" x1="${x}" y1="22" x2="${x}" y2="29"/>`).join('')}
   </svg>`;
