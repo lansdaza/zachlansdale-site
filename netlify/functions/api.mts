@@ -42,8 +42,12 @@ async function isAdmin(context: Context) {
   const p = await verify(context.cookies.get("zl_admin"));
   return !!p && p.r === "admin";
 }
+/* Guest access to the full profile is closed while the product is being built: approving someone
+   keeps them on the list but shows them nothing. Flip to true only when guests should see it again. */
+const GUESTS_OPEN = false;
 async function tasteUser(context: Context): Promise<string | null> {
   if (await isAdmin(context)) return "admin";
+  if (!GUESTS_OPEN) return null;
   const p = await verify(context.cookies.get("zl_taste"));
   if (!p || p.r !== "taste" || !p.e) return null;
   const rec: any = await access().get("req/" + p.e, { type: "json" });
