@@ -24,7 +24,12 @@ ZL.page('/taste/', async ({ signal, back }) => {
   let data = null;
   try { const r = await fetch('/api/taste', { cache: 'no-store', signal }); if (r.ok) data = await r.json(); } catch { }
   if (signal.aborted) return;
-  if (!data) return locked();
+  if (!data) {
+    // the Index visitors see comes live from the profile; the copy in the site content is the fallback
+    try { const r = await fetch('/api/taste/index', { cache: 'no-store', signal }); if (r.ok) { const ix = await r.json(); if (Array.isArray(ix.domains) && ix.domains.length) S.tasteTeaser = ix.domains; } } catch { }
+    if (signal.aborted) return;
+    return locked();
+  }
   open(data);
 
   /* ---------- locked: the index, and a slip to ask ---------- */

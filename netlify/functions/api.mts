@@ -26,6 +26,15 @@ const PUBLIC = {
       .map((r: any) => ({ id: String(r.id), d: r.d, t: String(r.t), p: r.p === "stated" ? "stated" : "observed", ...(r.w ? { w: String(r.w) } : {}), ...(L.kept && L.kept[r.id] ? { kept: L.kept[r.id] } : {}), live: true })),
   ],
 };
+// the public Index: one mark per rule, by domain, from the same live edition, so it grows as Taste learns. No rule text.
+const ORDER: Record<string, number> = { stated: 0, observed: 1, inferred: 2 };
+const INDEX = {
+  updated: PUBLIC.updated,
+  domains: TASTE.domains.map((d: any) => ({
+    n: d.name,
+    p: PUBLIC.rules.filter((r: any) => r.d === d.id).map((r: any) => r.p).sort((a: string, b: string) => (ORDER[a] ?? 2) - (ORDER[b] ?? 2)).map((x: string) => x === "stated" ? "s" : x === "observed" ? "o" : "i").join(""),
+  })),
+};
 import { VOICE, WRITING } from "./lib/voice.mts";
 
 const DAY = 86400000;
@@ -260,6 +269,7 @@ export default async (req: Request, context: Context) => {
       if (rec) { rec.opened = Date.now(); await access().setJSON("req/" + hit.email, rec); }
       return new Response(null, { status: 302, headers: { location: url.origin + "/taste/", "cache-control": "no-store" } });
     }
+    if (path === "/api/taste/index" && m === "GET") return json(INDEX);
     if (path === "/api/taste" && m === "GET") {
       const who = await tasteUser(context);
       if (!who) return err(401, "By request");
