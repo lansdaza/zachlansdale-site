@@ -13,7 +13,7 @@ n = 0
 sj = P / 'assets/site.js'; so = sj.read_text()
 sn = re.sub(r"(/assets/score\.js)(\?v=[0-9a-f]+)?", lambda m: m.group(1) + '?v=' + h(m.group(1)), so)
 if sn != so: sj.write_text(sn)
-for f in list(P.glob('*.html')) + list(P.glob('*/index.html')):
+for f in list(P.glob('*.html')) + list(P.glob('*/index.html')) + list(P.glob('taste/*/index.html')):
     rel = str(f.relative_to(P)); s = f.read_text(); o = s
     s = re.sub(r'(/assets/[A-Za-z0-9_.-]+\.(?:css|js))(\?v=[0-9a-f]+)?', lambda m: m.group(1) + ('?v=' + h(m.group(1)) if h(m.group(1)) else ''), s)
     s = re.sub(r'<script type="speculationrules">.*?</script>\n?', '', s)
