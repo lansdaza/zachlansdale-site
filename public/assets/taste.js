@@ -21,8 +21,10 @@ ZL.page('/taste/', async ({ signal, back }) => {
       <p class="tf-meta">${meta}</p>
     </header>`;
 
-  let data = null;
-  try { const r = await fetch('/api/taste', { cache: 'no-store', signal }); if (r.ok) data = await r.json(); } catch { }
+  let data = null, approved = false;
+  try { const r = await fetch('/api/taste', { cache: 'no-store', signal }); if (r.ok) data = await r.json(); else if (r.status === 401) approved = !!(await r.json().catch(() => ({}))).approved; } catch { }
+  // someone I've let in, while the full profile stays closed: their page is Start here
+  if (!data && approved && !signal.aborted) { location.replace('/taste/start/'); return; }
   if (signal.aborted) return;
   if (!data) {
     // the Index visitors see comes live from the profile; the copy in the site content is the fallback

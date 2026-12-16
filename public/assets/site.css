@@ -124,7 +124,7 @@ main{padding:80px var(--pad) 40px}
 
 /* ---------- controls ---------- */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 18px;border-radius:16px;background:var(--inv);color:var(--oninv);font:400 14px/1 var(--f);letter-spacing:-.02em;white-space:nowrap;text-decoration:none;transition:background .25s var(--ease),scale .16s var(--ease),opacity .2s}
-.btn:hover{background:#222}
+.btn:hover{background:color-mix(in srgb,var(--inv) 86%,var(--bg))}
 .btn:active{scale:.97}
 .btn[disabled]{opacity:.35;pointer-events:none}
 .btn.ghost{background:var(--pill);color:var(--ink);-webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost)}

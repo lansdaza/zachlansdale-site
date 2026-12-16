@@ -54,6 +54,13 @@ async function isAdmin(context: Context) {
 /* Guest access to the full profile is closed while the product is being built: approving someone
    keeps them on the list but shows them nothing. Flip to true only when guests should see it again. */
 const GUESTS_OPEN = false;
+// someone Zach approved, whether or not guests can open the full profile yet
+async function approvedGuest(context: Context): Promise<string | null> {
+  const p = await verify(context.cookies.get("zl_taste"));
+  if (!p || p.r !== "taste" || !p.e) return null;
+  const rec: any = await access().get("req/" + p.e, { type: "json" });
+  return rec && rec.status === "approved" ? p.e : null;
+}
 async function tasteUser(context: Context): Promise<string | null> {
   if (await isAdmin(context)) return "admin";
   if (!GUESTS_OPEN) return null;
@@ -267,12 +274,12 @@ export default async (req: Request, context: Context) => {
       setCookie(context, "zl_taste", tok, 180);
       const rec: any = await access().get("req/" + hit.email, { type: "json" });
       if (rec) { rec.opened = Date.now(); await access().setJSON("req/" + hit.email, rec); }
-      return new Response(null, { status: 302, headers: { location: url.origin + "/taste/", "cache-control": "no-store" } });
+      return new Response(null, { status: 302, headers: { location: url.origin + (GUESTS_OPEN ? "/taste/" : "/taste/start/"), "cache-control": "no-store" } });
     }
     if (path === "/api/taste/index" && m === "GET") return json(INDEX);
     if (path === "/api/taste" && m === "GET") {
       const who = await tasteUser(context);
-      if (!who) return err(401, "By request");
+      if (!who) return err(401, "By request", (await approvedGuest(context)) ? { approved: true } : {});
       return json({ ...PUBLIC, viewer: who === "admin" ? "admin" : "guest" });
     }
     if (path.startsWith("/taste-ev/") && m === "GET") {

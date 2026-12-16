@@ -81,11 +81,25 @@ ZL.page('/taste/start/', async ({ signal }) => {
   band.innerHTML = Array.from({ length: n }, (_, i) => `<i style="background:${cols[Math.floor(i * cols.length / n)].c};--k:${i}"></i>`).join('');
   band.style.setProperty('--n', n);
 
+  // no widows: the last two words of every line of reading text stay together
+  $$('.lead,.body,.sp,.tx p,.cn span,.own3 p,.slip .own,.fn,.slip h3', root).forEach(el => {
+    const t = [...el.childNodes].reverse().find(nd => nd.nodeType === 3 && /\S\s+\S+\s*$/.test(nd.nodeValue));
+    if (t) t.nodeValue = t.nodeValue.replace(/\s+(\S+\s*)$/, '\u00a0$1');
+  });
+
+  /* sound, in the site's own voice: each step says the colour it takes, the tools tick, the band runs up its colours */
+  const fx = ZL.sound && ZL.sound.fx;
+  const said = new WeakMap();
   $$('.st', root).forEach(li => {
-    const on = () => li.style.setProperty('--pc', pick());
+    const on = () => { const c = pick(); li.style.setProperty('--pc', c); if (fx && said.get(li) !== c) { said.set(li, c); fx.colour(c, { vol: .02, len: .4 }); } };
     li.addEventListener('pointerenter', on);
     li.addEventListener('focusin', on);
   });
+
+  $$('.cx li', root).forEach((li, i) => li.addEventListener('pointerenter', () => fx && fx.hover(li)));
+  const btn = $('#tsOpen', root);
+  btn.addEventListener('pointerenter', () => { if (!fx || reduce) return; [.15, .4, .65, .9].forEach((x, j) => fx.colour(cols[Math.floor(Math.floor(x * n) * cols.length / n)].c, { vol: .01, len: .3, at: .05 + j * .045, wet: .55 })); });
+  btn.addEventListener('click', () => fx && fx.open('#ff6a2b'));
 
   // the route draws itself once, as it comes into view
   const route = $('.route', root);
@@ -93,5 +107,10 @@ ZL.page('/taste/start/', async ({ signal }) => {
   else {
     const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { route.classList.add('drawn'); io.disconnect(); } }, { threshold: .25 });
     io.observe(route); signal.addEventListener('abort', () => io.disconnect());
+  }
+  // the route drawing itself: one soft note per step, climbing
+  if (!reduce) {
+    const mo = new MutationObserver(() => { if (!route.classList.contains('drawn')) return; mo.disconnect(); STEPS.forEach((_, i) => setTimeout(() => fx && fx.reveal(i), 120 + i * 130)); });
+    mo.observe(route, { attributes: true, attributeFilter: ['class'] });
   }
 });

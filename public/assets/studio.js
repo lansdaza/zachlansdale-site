@@ -849,7 +849,7 @@
             st.af = 'approved'; requests();
             const c = $(`.acc-card[data-e="${CSS.escape(email)}"] [data-link]`), r = reqs.find(x => x.email === email) || {};
             const sub = encodeURIComponent('You’re in: Taste Protocol');
-            const bod = encodeURIComponent(`Hey${r.name ? ' ' + r.name.split(' ')[0] : ''},\n\nHere’s your link to Taste Protocol:\n${d.link}\n\nIt’s just for you. Let me know what you make with it.\n\nZach`);
+            const bod = encodeURIComponent(`Hey${r.name ? ' ' + r.name.split(' ')[0] : ''},\n\nYou’re in. Here’s your link to Taste:\n${d.link}\n\nIt opens a short page on what to expect, then Taste itself in Claude. It’s just for you. Let me know what you make with it.\n\nZach`);
             if (c) c.innerHTML = `<div class="link-box"><code>${esc(d.link)}</code><button class="btn sm" data-cp>Copy link</button><a class="btn ghost sm" href="mailto:${esc(email)}?subject=${sub}&body=${bod}">Email it</a></div>`;
             const cp = c && $('[data-cp]', c); if (cp) cp.onclick = async () => { if (await copy(d.link)) toast('Link copied'); };
             toast('Approved. Send them the link.');
