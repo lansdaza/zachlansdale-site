@@ -1,53 +1,104 @@
 {
- "updated": "2026-12-15",
- "retired": [],
- "reworded": {},
- "kept": {
-  "c03": 1,
-  "c06": 1,
-  "i11": 1,
-  "i12": 1,
-  "j04": 1,
-  "j05": 1,
-  "j14": 1,
-  "j17": 2,
-  "m05": 1,
-  "m07": 1,
-  "m10": 1,
-  "p08": 1,
-  "r03": 1,
-  "r04": 1,
-  "r11": 1,
-  "t08": 1,
-  "t10": 1,
-  "t16": 2,
-  "t17": 1,
-  "t18": 1,
-  "w02": 1,
-  "y09": 1,
-  "y13": 1
- },
- "added": [
-  {
-   "id": "h1b7p9ufsto",
-   "d": "type",
-   "p": "stated",
-   "t": "Lock phrases that belong together in a headline: a name keeps its comma, and a word that leads the next phrase never sits alone at a line end.",
-   "w": "On a phone, his site headline broke the comma away from a linked name and left one word stranded on the first line. He said the name and its comma should always stay locked together."
+  "updated": "2026-12-16",
+  "retired": [],
+  "reworded": {},
+  "kept": {
+    "c03": 1,
+    "c05": 1,
+    "c06": 1,
+    "i08": 1,
+    "i11": 1,
+    "i12": 1,
+    "j01": 1,
+    "j03": 1,
+    "j04": 3,
+    "j05": 1,
+    "j06": 1,
+    "j07": 1,
+    "j13": 1,
+    "j14": 2,
+    "j17": 2,
+    "m02": 1,
+    "m05": 1,
+    "m07": 1,
+    "m10": 1,
+    "m11": 1,
+    "p07": 1,
+    "p08": 2,
+    "r03": 1,
+    "r04": 1,
+    "r11": 1,
+    "t07": 1,
+    "t08": 1,
+    "t09": 1,
+    "t10": 1,
+    "t16": 2,
+    "t17": 1,
+    "t18": 1,
+    "u05": 1,
+    "u08": 1,
+    "u10": 2,
+    "u12": 1,
+    "w02": 1,
+    "y09": 1,
+    "y13": 2
   },
-  {
-   "id": "h1jrdi2rd18",
-   "d": "process",
-   "p": "stated",
-   "t": "Build the brand's tools first, then assemble the web page from them. Do not start with the page.",
-   "w": "He said a landing page only works once the brand's tools exist, and one came together in a couple of passes because they did."
-  },
-  {
-   "id": "ht0cvt3y9dv",
-   "d": "process",
-   "p": "stated",
-   "t": "Use the model for the first push, then do the micro polish and details by hand. Never ship the handoff untouched.",
-   "w": "Describing an AI-directed sprint, he said the first push came from the model and he did the polish himself, and that handing off whole is how slop gets made."
-  }
- ]
+  "added": [
+    {
+      "id": "aqhoe88sb2fl",
+      "d": "writing",
+      "t": "Write site copy as someone trying things, not someone boasting: an invitation to play that still sounds thought through, with sentences that start and end the way speech does.",
+      "p": "stated",
+      "w": "For his own site he asked that the copy not sound cocky but experimental and fun, while still reading as intelligent and thoughtful."
+    },
+    {
+      "id": "h1b7p9ufsto",
+      "d": "type",
+      "t": "Lock phrases that belong together in a headline: a name keeps its comma, and a word that leads the next phrase never sits alone at a line end.",
+      "p": "stated",
+      "w": "On a phone, his site headline broke the comma away from a linked name and left one word stranded on the first line. He said the name and its comma should always stay locked together."
+    },
+    {
+      "id": "h1jrdi2rd18",
+      "d": "process",
+      "t": "Build the brand's tools first, then assemble the web page from them. Do not start with the page.",
+      "p": "stated",
+      "w": "He said a landing page only works once the brand's tools exist, and one came together in a couple of passes because they did."
+    },
+    {
+      "id": "hidx4t8az6c",
+      "d": "product",
+      "t": "Keep navigation clickable above everything. No animation, canvas or drag area may sit over the nav's hit area.",
+      "p": "stated",
+      "w": "On a store redesign, the hero hat's drag layer swallowed clicks on the top nav, and he asked that the nav always be easy to reach."
+    },
+    {
+      "id": "hlnnfevir6a",
+      "d": "product",
+      "t": "Hold one mode through a sequence. If a dark page needs a light section, build a real transition, never one stark light block.",
+      "p": "stated",
+      "w": "Flagged twice: a teammate's dark demo with one stark light block, and stark dark containers inside a tool's light mode."
+    },
+    {
+      "id": "ht0cvt3y9dv",
+      "d": "process",
+      "t": "Use the model for the first push, then do the micro polish and details by hand. Never ship the handoff untouched.",
+      "p": "stated",
+      "w": "Describing an AI-directed sprint, he said the first push came from the model and he did the polish himself, and that handing off whole is how slop gets made."
+    },
+    {
+      "id": "hte69gpiiif",
+      "d": "judgment",
+      "t": "Once a system is set, apply it exactly on every surface: the same type values, tint and mode on the site, the cards, the film and the deck. A near match reads as a mistake.",
+      "p": "observed",
+      "w": "Drawn from six moments: social cards and a film headline that drifted from the set type values, a deck held to one headline build and one photo tint, a stark light block in a dark page, and a demo that redrew shipped sections."
+    },
+    {
+      "id": "hu0ov4f2081",
+      "d": "judgment",
+      "t": "Show the work itself as a dense wall of frames people can browse and filter. Do not hold good work back until a case study is written.",
+      "p": "stated",
+      "w": "On a call about a studio site he said a wall of strong frames lands as hard as a case study, and his own site's work page is built that way."
+    }
+  ]
 }
