@@ -1,6 +1,8 @@
 {
-  "updated": "2026-12-16",
-  "retired": [],
+  "updated": "2026-12-17",
+  "retired": [
+    "m07"
+  ],
   "reworded": {},
   "kept": {
     "c03": 1,
@@ -20,13 +22,13 @@
     "j17": 2,
     "m02": 1,
     "m05": 1,
-    "m07": 1,
     "m10": 1,
     "m11": 1,
     "p07": 1,
     "p08": 2,
+    "r01": 1,
     "r03": 1,
-    "r04": 1,
+    "r04": 2,
     "r11": 1,
     "t07": 1,
     "t08": 1,
@@ -40,16 +42,31 @@
     "u10": 2,
     "u12": 1,
     "w02": 1,
+    "y01": 1,
     "y09": 1,
     "y13": 2
   },
   "added": [
+    {
+      "id": "ai2qzjqfxbqi",
+      "d": "judgment",
+      "t": "Never bend real data to match the collection's look. If the honest form does not fit, drop the piece instead of reshaping it.",
+      "p": "stated",
+      "w": "A new data-led piece came out round where the rest of the set is tall; he rejected stretching it to fit and chose to shelve it rather than make it inauthentic."
+    },
     {
       "id": "aqhoe88sb2fl",
       "d": "writing",
       "t": "Write site copy as someone trying things, not someone boasting: an invitation to play that still sounds thought through, with sentences that start and end the way speech does.",
       "p": "stated",
       "w": "For his own site he asked that the copy not sound cocky but experimental and fun, while still reading as intelligent and thoughtful."
+    },
+    {
+      "id": "asuo853fxvb8",
+      "d": "motion",
+      "t": "Cut a brand film to the track's cadence: clean swipe transitions landing on the beat, with split screens of the brand's pieces.",
+      "p": "stated",
+      "w": "Watching with audio, he felt the content was not timed to the track and pointed to a reference built on beat-timed swipes and split screens."
     },
     {
       "id": "h1b7p9ufsto",
@@ -78,6 +95,19 @@
       "t": "Hold one mode through a sequence. If a dark page needs a light section, build a real transition, never one stark light block.",
       "p": "stated",
       "w": "Flagged twice: a teammate's dark demo with one stark light block, and stark dark containers inside a tool's light mode."
+    },
+    {
+      "id": "hna8mad5x83",
+      "d": "process",
+      "t": "Set the concept first, then gather references around it. References support the idea; they do not pick the direction.",
+      "p": "stated"
+    },
+    {
+      "id": "hq7uyrj4xhi",
+      "d": "motion",
+      "t": "When the camera or the page moves, hold everything else rigid: the light stays where it is, the product keeps its proportions, fixed interface stays put. Anything that bends or drifts with the move reads as a glitch.",
+      "p": "observed",
+      "w": "Drawn from four moments: an orbiting render whose shadows drifted, a product that squashed as it turned in a reel, a photo tilt that skewed like a flat image, and a nav that jumped in a scroll recording."
     },
     {
       "id": "ht0cvt3y9dv",
