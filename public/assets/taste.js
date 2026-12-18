@@ -40,7 +40,7 @@ ZL.page('/taste/', async ({ signal, back }) => {
     const total = tz.reduce((a, d) => a + d.p.length, 0);
     const counts = { s: 0, o: 0, i: 0 }; tz.forEach(d => [...d.p].forEach(c => counts[c]++));
     root.innerHTML = `<div class="tf">
-      ${head(`<i class="dot-l"></i>By request`, `${total} rules · ${tz.length} domains · ${counts.s} stated, ${counts.o} observed, ${counts.i} inferred`)}
+      ${head(`<i class="dot-l on"></i>Live`, `${total} rules · ${tz.length} domains · ${counts.s} stated, ${counts.o} observed, ${counts.i} inferred`)}
       <div class="tf-intro"><p class="lead">${esc(S.tasteLead)}</p><p class="body">${esc(S.tasteBody)}</p>${notice ? `<p class="tf-note">${esc(notice)}</p>` : ''}</div>
       <section class="tf-sec tf-lockidx"><h2 class="sh"><span class="n">A</span>Index<span class="c">One circle per rule</span></h2>
         <div class="idx" id="idx">${tz.map((d, di) => `<div class="ix"><span class="ixn"><span class="n">${two(di + 1)}</span>${esc(d.n)}</span><div class="dots">${[...d.p].map(c => `<span class="dt" data-sk="${c}" title="${PL[c]}">${PM[c]}</span>`).join('')}</div><span class="c">${d.p.length}</span></div>`).join('')}</div>
@@ -48,34 +48,23 @@ ZL.page('/taste/', async ({ signal, back }) => {
       </section>
       <div class="tf-ask">
           <form class="slip" id="ask" novalidate>
-            <div class="slip-hd"><span class="lbl">Request access</span><span class="lbl">No. ${two(total)}-${new Date().getFullYear() % 100}</span></div>
-            <h3>${esc(S.tasteAsk || 'Want in?')}</h3>${S.tasteOwn ? `<p class="own">${esc(S.tasteOwn)}</p>` : ''}
+            <div class="slip-hd"><span class="lbl">Your own Taste</span><span class="lbl">No. ${two(total)}-${new Date().getFullYear() % 100}</span></div>
+            <h3>${esc(S.tasteAsk || 'Want your own?')}</h3>${S.tasteOwn ? `<p class="own">${esc(S.tasteOwn)}</p>` : ''}
             <label class="fl"><span class="lbl">Name (optional)</span><input name="name" autocomplete="name" maxlength="80"></label>
             <label class="fl"><span class="lbl">Email</span><input name="email" type="email" autocomplete="email" required maxlength="254"></label>
-            <label class="fl"><span class="lbl">What are you working on? (optional)</span><textarea name="why" rows="3" maxlength="600"></textarea></label>
-            <div class="own-q">
-              <button type="button" class="pk" id="ownT" aria-pressed="false"><i></i>I’d want a profile of my own</button>
-              <div class="own-more" id="ownM" hidden>
-                <div class="fl"><span class="lbl">For</span><div class="pks" data-one="scope"><button type="button" class="pk" data-v="me" aria-pressed="true">Just me</button><button type="button" class="pk" data-v="team" aria-pressed="false">My team or studio</button></div></div>
-                <div class="fl"><span class="lbl">Where your work happens</span><div class="pks" data-many="tools">${['Figma', 'Slack', 'Meeting notes', 'Claude', 'ChatGPT', 'Notion', 'Linear', 'Other'].map(t => `<button type="button" class="pk" data-v="${t}" aria-pressed="false">${t}</button>`).join('')}</div></div>
-              </div>
-            </div>
+            <label class="fl"><span class="lbl">What do you make? (optional)</span><textarea name="why" rows="3" maxlength="600"></textarea></label>
+            <div class="fl"><span class="lbl">Where your work happens (optional)</span><div class="pks" data-many="tools">${['Figma', 'Slack', 'Meeting notes', 'Claude', 'ChatGPT', 'Notion', 'Linear', 'Other'].map(t => `<button type="button" class="pk" data-v="${t}" aria-pressed="false">${t}</button>`).join('')}</div></div>
             <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0">
-            <div class="slip-ft"><button class="btn">Send request</button><span class="note">I read every request and send the link myself.</span></div>
+            <div class="slip-ft"><button class="btn">Request yours</button><span class="note">I read every request and send you a link to start your own.</span></div>
           </form>
       </div></div>`;
-    // "want your own": a toggle, then who it's for and where their work happens
-    $('#ownT').onclick = () => { const on = $('#ownT').getAttribute('aria-pressed') !== 'true'; $('#ownT').setAttribute('aria-pressed', on); $('#ownM').hidden = !on; };
-    $$('#ask [data-one] .pk').forEach(b => b.onclick = () => $$('.pk', b.parentNode).forEach(x => x.setAttribute('aria-pressed', x === b)));
     $$('#ask [data-many] .pk').forEach(b => b.onclick = () => b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'));
     $('#ask').addEventListener('submit', async e => {
       e.preventDefault();
       const f = new FormData(e.target), body = Object.fromEntries(f.entries());
-      if ($('#ownT').getAttribute('aria-pressed') === 'true') {
-        body.own = true;
-        body.scope = ($('#ask [data-one] .pk[aria-pressed=true]') || {}).dataset?.v || 'me';
-        body.tools = $$('#ask [data-many] .pk[aria-pressed=true]').map(b => b.dataset.v);
-      }
+      // everyone who asks wants a Taste of their own, for themselves
+      body.own = true; body.scope = 'me';
+      body.tools = $$('#ask [data-many] .pk[aria-pressed=true]').map(b => b.dataset.v);
       if (!/^\S+@\S+\.\S+$/.test(body.email || '')) { toast('That email doesn’t look right'); return; }
       const b = $('#ask .btn'); b.innerHTML = '<span class="spin" style="border-top-color:var(--oninv)"></span>'; b.disabled = true;
       try {
@@ -83,8 +72,8 @@ ZL.page('/taste/', async ({ signal, back }) => {
         const d = await r.json();
         if (!r.ok) throw new Error(d.error || 'fail');
         ZL.sound.fx.stamp();
-        $('#ask').innerHTML = `<div class="slip-hd"><span class="lbl">Request access</span><span class="lbl stamp">Received</span></div><p class="done">${esc(d.status === 'approved' ? 'You’re already in. Use the link I sent you.' : (S.tasteThanks || 'Got it.'))}</p>`;
-      } catch (err) { toast(err.message === 'fail' ? 'That didn’t go through. Try again?' : err.message); b.textContent = 'Send request'; b.disabled = false; }
+        $('#ask').innerHTML = `<div class="slip-hd"><span class="lbl">Your own Taste</span><span class="lbl stamp">Received</span></div><p class="done">${esc(d.status === 'approved' ? 'You’re already in. Use the link I sent you.' : (S.tasteThanks || 'Got it.'))}</p>`;
+      } catch (err) { toast(err.message === 'fail' ? 'That didn’t go through. Try again?' : err.message); b.textContent = 'Request yours'; b.disabled = false; }
     });
   }
 

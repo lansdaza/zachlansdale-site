@@ -55,7 +55,7 @@ ZL.page('/taste/start/', async ({ signal }) => {
     <section class="tf-sec" aria-labelledby="tsC">
       <h2 class="sh" id="tsC"><span class="n">C</span>What stays yours<span class="c">All of it</span></h2>
       <div class="own3">
-        <div><span class="lbl">Private</span><p>Your profile lives on your Claude account. I can see that you opened Taste, not what’s in it.</p></div>
+        <div><span class="lbl">Private</span><p>Your profile lives in your own copy, in your Claude account. I can’t see it or change it.</p></div>
         <div><span class="lbl">Nothing raw kept</span><p>Notes and messages are read to find your calls, then let go. Only the calls stay.</p></div>
         <div><span class="lbl">Yours to shape</span><p>Edit any line, drop the ones that aren’t you, and export it as a brief for any tool.</p></div>
       </div>
