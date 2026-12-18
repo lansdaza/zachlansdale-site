@@ -730,8 +730,9 @@
     bindRestore(); bindWords($('.phead'));
     drawLab(); drawPanel();
   }
+  const loopOf = l => { const n = u => String(u || '').replace(/\/+$/, ''); return TH[l.id] || Object.values(TH).find(t => t.url && n(t.url) === n(l.url)) };
   const labCover = l => {
-    const t = TH[l.id], own = l.cover && !/^\/assets\/lab\//.test(l.cover);
+    const t = loopOf(l), own = l.cover && !/^\/assets\/lab\//.test(l.cover);
     return own || !t ? (l.cover ? `<img src="${esc(l.cover)}" alt="" loading="lazy">` : `<span class="nocv">${ZL.MARK}</span>`) : `<img src="${esc(t.img)}" alt="" loading="lazy">`;
   };
   function drawLab() {
@@ -772,7 +773,7 @@
     p.innerHTML = `<div class="ph"><div class="pt"><b data-nm>${esc(l.title)}</b><span>${l.kind === 'play' ? 'Plays on the page' : ext ? 'Opens another site' : 'Opens a page'}${l.on === false ? ' · hidden' : ''}</span></div><button class="x" data-close aria-label="Close">${X}</button></div>
       <div class="pb">
         <div class="pv lpv">${labCover(l)}</div>
-        <div class="pact"><button class="btn ghost sm" data-cover>${l.cover ? 'Replace cover' : 'Upload a cover'}</button>${l.cover && TH[l.id] ? '<button class="btn ghost sm" data-uncover>Use the filmed loop</button>' : ''}</div>
+        <div class="pact"><button class="btn ghost sm" data-cover>${l.cover ? 'Replace cover' : 'Upload a cover'}</button>${l.cover && loopOf(l) ? '<button class="btn ghost sm" data-uncover>Use the filmed loop</button>' : ''}</div>
         <label class="fld"><span>Title</span><input class="inp" data-lk="title" value="${esc(l.title)}"></label>
         <label class="fld"><span>One line</span><textarea class="inp ta" data-lk="line" rows="2">${esc(l.line || '')}</textarea></label>
         <div class="two"><label class="fld"><span>Year</span><input class="inp" data-lk="year" value="${esc(l.year || '')}"></label><label class="fld"><span>Badge</span><input class="inp" data-lk="tag" value="${esc(l.tag || '')}" placeholder="Play, Site, Shop"></label></div>

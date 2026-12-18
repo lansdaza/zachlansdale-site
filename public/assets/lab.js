@@ -15,8 +15,10 @@ ZL.page('/lab/', async ({ signal, back }) => {
   const arrow = '<svg class="ar" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.25 11.75 11.75 4.25M5.5 4.25h6.25v6.25"/></svg>';
   const GROUPS = { board: [S.boardTitle || 'Made for Board', S.boardLine || ''], '': [S.labMoreTitle || 'Tools and experiments', S.labMoreLine || ''] };
   const order = [...new Set(L.map(l => l.group || ''))];
+  const norm = u => String(u || '').replace(/\/+$/, '');
+  const loopOf = l => TH[l.id] || Object.values(TH).find(t => t.url && norm(t.url) === norm(l.url));
   const cover = l => {
-    const t = TH[l.id], own = l.cover && !/^\/assets\/lab\//.test(l.cover);
+    const t = loopOf(l), own = l.cover && !/^\/assets\/lab\//.test(l.cover);
     if (t && !own) return `<img src="${esc(t.img)}" alt="" loading="lazy">${t.vid && !still ? `<video muted loop playsinline preload="none" data-src="${esc(t.vid)}" aria-hidden="true"></video>` : ''}`;
     return l.cover ? `<img src="${esc(l.cover)}" alt="" loading="lazy">` : `<span class="nocv">${ZL.MARK}</span>`;
   };

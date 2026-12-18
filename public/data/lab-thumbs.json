@@ -53,5 +53,10 @@
  "remote": {
   "img": "/lab-thumbs/remote.webp?v=2ad88508",
   "vid": "/lab-thumbs/remote.mp4?v=25964138"
+ },
+ "field-manual": {
+  "img": "/lab-thumbs/field-manual.webp?v=ac7a5770",
+  "vid": "/lab-thumbs/field-manual.mp4?v=9a0d0fe9",
+  "url": "https://fieldmanual.zachlansdale.me/"
  }
 }
