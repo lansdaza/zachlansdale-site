@@ -21,8 +21,9 @@ ZL.page('/taste/', async ({ signal, back }) => {
       <p class="tf-meta">${meta}</p>
     </header>`;
 
-  let data = null, approved = false;
-  try { const r = await fetch('/api/taste', { cache: 'no-store', signal }); if (r.ok) data = await r.json(); else if (r.status === 401) approved = !!(await r.json().catch(() => ({}))).approved; } catch { }
+  // everyone sees the same page, me included: my live index and the form to get your own. The full profile lives in Taste Protocol.
+  const data = null; let approved = false;
+  try { const r = await fetch('/api/taste', { cache: 'no-store', signal }); if (r.status === 401) approved = !!(await r.json().catch(() => ({}))).approved; } catch { }
   // someone I've let in, while the full profile stays closed: their page is Start here
   if (!data && approved && !signal.aborted) { location.replace('/taste/start/'); return; }
   if (signal.aborted) return;
@@ -32,7 +33,6 @@ ZL.page('/taste/', async ({ signal, back }) => {
     if (signal.aborted) return;
     return locked();
   }
-  open(data);
 
   /* ---------- locked: the index, and a slip to ask ---------- */
   function locked() {
