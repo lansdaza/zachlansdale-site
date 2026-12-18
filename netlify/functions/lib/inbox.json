@@ -1,6 +1,184 @@
 {
  "batches": [
   {
+   "id": "261218-0140-ux-pilot",
+   "at": "2026-12-18",
+   "from": "https://www.figma.com/design/NuowLL0cbhR3UTG3cIw7kS/Untitled?node-id=18-2",
+   "brand": {
+    "id": "",
+    "n": "UX Pilot",
+    "t": "AI · Design tools",
+    "logo": "/frames/in/261218-0140-ux-pilot/logo.jpg"
+   },
+   "frames": [
+    {
+     "id": "uxpilot-uxp01",
+     "src": "/frames/in/261218-0140-ux-pilot/01-mascot-grid.jpg",
+     "name": "Mascot on the grid",
+     "w": 1600,
+     "h": 900,
+     "c": "#e8e7e2",
+     "hue": 50,
+     "sat": 0.12,
+     "lit": 0.9
+    },
+    {
+     "id": "uxpilot-uxp02",
+     "src": "/frames/in/261218-0140-ux-pilot/02-mascot-readout.jpg",
+     "name": "Mascot with flight readout",
+     "w": 1600,
+     "h": 900,
+     "c": "#dcb4f3",
+     "hue": 278,
+     "sat": 0.72,
+     "lit": 0.83
+    },
+    {
+     "id": "uxpilot-uxp03",
+     "src": "/frames/in/261218-0140-ux-pilot/03-move-fast-think-clear.jpg",
+     "name": "Move fast, think clear",
+     "w": 1600,
+     "h": 900,
+     "c": "#dcb4f3",
+     "hue": 278,
+     "sat": 0.72,
+     "lit": 0.83
+    },
+    {
+     "id": "uxpilot-uxp04",
+     "src": "/frames/in/261218-0140-ux-pilot/04-integrate-ai-workflow.jpg",
+     "name": "Integrate AI into your UX workflow",
+     "w": 1600,
+     "h": 900,
+     "c": "#e8e7e2",
+     "hue": 50,
+     "sat": 0.12,
+     "lit": 0.9
+    },
+    {
+     "id": "uxpilot-uxp05",
+     "src": "/frames/in/261218-0140-ux-pilot/05-generated-site.jpg",
+     "name": "Generated site",
+     "w": 1600,
+     "h": 900,
+     "c": "#dcb4f3",
+     "hue": 278,
+     "sat": 0.72,
+     "lit": 0.83
+    },
+    {
+     "id": "uxpilot-uxp06",
+     "src": "/frames/in/261218-0140-ux-pilot/06-generating.jpg",
+     "name": "Generating",
+     "w": 1600,
+     "h": 900,
+     "c": "#e8e7e2",
+     "hue": 50,
+     "sat": 0.12,
+     "lit": 0.9
+    },
+    {
+     "id": "uxpilot-uxp07",
+     "src": "/frames/in/261218-0140-ux-pilot/07-blocked-to-flow-cards.jpg",
+     "name": "From blocked to flow",
+     "w": 1600,
+     "h": 900,
+     "c": "#ffffff",
+     "hue": 0,
+     "sat": 0.0,
+     "lit": 1.0
+    },
+    {
+     "id": "uxpilot-uxp08",
+     "src": "/frames/in/261218-0140-ux-pilot/08-blocked-to-flow-lockup.jpg",
+     "name": "Blocked to flow lockup",
+     "w": 1600,
+     "h": 900,
+     "c": "#e8e7e2",
+     "hue": 50,
+     "sat": 0.12,
+     "lit": 0.9
+    },
+    {
+     "id": "uxpilot-uxp09",
+     "src": "/frames/in/261218-0140-ux-pilot/09-social-cards.jpg",
+     "name": "Social cards",
+     "w": 1600,
+     "h": 900,
+     "c": "#ffffff",
+     "hue": 0,
+     "sat": 0.0,
+     "lit": 1.0
+    },
+    {
+     "id": "uxpilot-uxp10",
+     "src": "/frames/in/261218-0140-ux-pilot/10-monitor.jpg",
+     "name": "Move fast on a monitor",
+     "w": 1600,
+     "h": 900,
+     "c": "#c7c7c7",
+     "hue": 0,
+     "sat": 0.0,
+     "lit": 0.78
+    },
+    {
+     "id": "uxpilot-uxp11",
+     "src": "/frames/in/261218-0140-ux-pilot/11-beanie.jpg",
+     "name": "Beanie",
+     "w": 1600,
+     "h": 900,
+     "c": "#dededa",
+     "hue": 60,
+     "sat": 0.06,
+     "lit": 0.86
+    },
+    {
+     "id": "uxpilot-uxp12",
+     "src": "/frames/in/261218-0140-ux-pilot/12-tote.jpg",
+     "name": "Tote",
+     "w": 1600,
+     "h": 900,
+     "c": "#130537",
+     "hue": 257,
+     "sat": 0.83,
+     "lit": 0.12
+    },
+    {
+     "id": "uxpilot-uxp13",
+     "src": "/frames/in/261218-0140-ux-pilot/13-nav-component.jpg",
+     "name": "Navigation component",
+     "w": 1600,
+     "h": 900,
+     "c": "#130538",
+     "hue": 256,
+     "sat": 0.84,
+     "lit": 0.12
+    },
+    {
+     "id": "uxpilot-uxp14",
+     "src": "/frames/in/261218-0140-ux-pilot/14-colour-bands.jpg",
+     "name": "Colour bands",
+     "w": 1600,
+     "h": 900,
+     "c": "#8a57fe",
+     "hue": 258,
+     "sat": 0.99,
+     "lit": 0.67
+    },
+    {
+     "id": "uxpilot-uxp15",
+     "src": "/frames/in/261218-0140-ux-pilot/15-contour-pattern.jpg",
+     "name": "Contour pattern",
+     "w": 1600,
+     "h": 900,
+     "c": "#8958ff",
+     "hue": 258,
+     "sat": 1.0,
+     "lit": 0.67
+    }
+   ]
+  },
+  {
    "id": "261214-0031-jolt",
    "at": "2026-12-14",
    "from": "https://www.figma.com/design/NuowLL0cbhR3UTG3cIw7kS/Untitled?node-id=3-28280",
