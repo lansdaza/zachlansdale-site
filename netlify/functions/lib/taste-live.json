@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-17",
+  "updated": "2026-12-18",
   "retired": [
     "m07"
   ],
@@ -13,8 +13,8 @@
     "i12": 1,
     "j01": 1,
     "j03": 1,
-    "j04": 3,
-    "j05": 1,
+    "j04": 4,
+    "j05": 2,
     "j06": 1,
     "j07": 1,
     "j13": 1,
@@ -29,7 +29,7 @@
     "r01": 1,
     "r03": 1,
     "r04": 2,
-    "r11": 1,
+    "r11": 2,
     "t07": 1,
     "t08": 1,
     "t09": 1,
@@ -90,6 +90,13 @@
       "w": "On a store redesign, the hero hat's drag layer swallowed clicks on the top nav, and he asked that the nav always be easy to reach."
     },
     {
+      "id": "hkqge3vostd",
+      "d": "tools",
+      "t": "When one tool needs another, connect them with a thin layer. Keep the host tool simple so it just works, and leave the heavy tool where it lives.",
+      "p": "stated",
+      "w": "He kept a dense motion tool out of a simple sprint tool and had the sprint tool hand it a brief and get the video back, so the simple experience stays simple."
+    },
+    {
       "id": "hlnnfevir6a",
       "d": "product",
       "t": "Hold one mode through a sequence. If a dark page needs a light section, build a real transition, never one stark light block.",
@@ -101,6 +108,13 @@
       "d": "process",
       "t": "Set the concept first, then gather references around it. References support the idea; they do not pick the direction.",
       "p": "stated"
+    },
+    {
+      "id": "hoy7k1lquy2",
+      "d": "identity",
+      "t": "Carry the symbol's curvature into the wordmark's letterforms so mark and type read as one drawing.",
+      "p": "stated",
+      "w": "He backed a final wordmark because the mark's curve carries into the letters, and later explained the reps spent aligning a wordmark's connections to the abstract S in its symbol."
     },
     {
       "id": "hq7uyrj4xhi",
@@ -129,6 +143,13 @@
       "t": "Show the work itself as a dense wall of frames people can browse and filter. Do not hold good work back until a case study is written.",
       "p": "stated",
       "w": "On a call about a studio site he said a wall of strong frames lands as hard as a case study, and his own site's work page is built that way."
+    },
+    {
+      "id": "hwj40bv5p9g",
+      "d": "type",
+      "t": "Leave nothing almost touching or almost aligned. Letters, strokes and edges get either clear space or an exact meeting, judged by eye at the size shown.",
+      "p": "observed",
+      "w": "Drawn from four moments: a headline whose descenders hit the line below, icon outlines that joined into a heavier stroke, a title that missed its frame's border, and a large numeral that sat off the text edge."
     }
   ]
 }
