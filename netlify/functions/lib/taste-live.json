@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-18",
+  "updated": "2026-12-19",
   "retired": [
     "m07"
   ],
@@ -8,6 +8,8 @@
     "c03": 1,
     "c05": 1,
     "c06": 1,
+    "hkqge3vostd": 1,
+    "hu0ov4f2081": 1,
     "i08": 1,
     "i11": 1,
     "i12": 1,
@@ -20,7 +22,7 @@
     "j13": 1,
     "j14": 2,
     "j17": 2,
-    "m02": 1,
+    "m02": 2,
     "m05": 1,
     "m10": 1,
     "m11": 1,
@@ -29,9 +31,9 @@
     "r01": 1,
     "r03": 1,
     "r04": 2,
-    "r11": 2,
+    "r11": 3,
     "t07": 1,
-    "t08": 1,
+    "t08": 2,
     "t09": 1,
     "t10": 1,
     "t16": 2,
@@ -42,6 +44,7 @@
     "u10": 2,
     "u12": 1,
     "w02": 1,
+    "w09": 1,
     "y01": 1,
     "y09": 1,
     "y13": 2
@@ -95,6 +98,13 @@
       "t": "When one tool needs another, connect them with a thin layer. Keep the host tool simple so it just works, and leave the heavy tool where it lives.",
       "p": "stated",
       "w": "He kept a dense motion tool out of a simple sprint tool and had the sprint tool hand it a brief and get the video back, so the simple experience stays simple."
+    },
+    {
+      "id": "hkxex5gwdwi",
+      "d": "tools",
+      "t": "Put a person between what a tool learns and what it keeps: new entries wait in an inbox to accept or remove, and nothing joins the shared set unreviewed.",
+      "p": "stated",
+      "w": "Walking teammates through a profile tool, he said it must not fill up with random entries on its own, and in a later demo every taught entry landed in an inbox to keep, hold or cut."
     },
     {
       "id": "hlnnfevir6a",
